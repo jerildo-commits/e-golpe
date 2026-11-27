@@ -1,5 +1,5 @@
 // Service worker do app. Ao mudar html/css/js, suba a VERSAO para os celulares baixarem o novo.
-const VERSAO = 'v6';
+const VERSAO = 'v8';
 const CACHE_APP = 'golpe-app-' + VERSAO;
 const CACHE_EXTRA = 'golpe-extra'; // Tesseract e dados de idioma (não precisa limpar a cada versão)
 

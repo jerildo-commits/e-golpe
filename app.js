@@ -1,14 +1,14 @@
-// Golpe Não — etapas 1 e 2. Tudo roda no aparelho: sem servidor, sem IA, sem custo.
+// É Golpe? — etapas 1 e 2. Tudo roda no aparelho: sem servidor, sem IA, sem custo.
 'use strict';
 
 // Troque o nome do app aqui (vale para o título e o topo).
-const NOME_APP = 'Golpe Não';
+const NOME_APP = 'É Golpe?';
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
-const URL_APP = 'https://jerildo-commits.github.io/golpe-nao/';
+const URL_APP = 'https://jerildo-commits.github.io/e-golpe/';
 const PERFIL_IG = '@jerildooficial';
-const MSG_MANDAR_APP = 'Instala esse app no seu celular: ele avisa se uma mensagem é golpe. É grátis e não pede cadastro.\n' + URL_APP;
+const MSG_MANDAR_APP = 'Instala o app ' + NOME_APP + ' no seu celular: ele avisa se uma mensagem é golpe. É grátis e não pede cadastro.\n' + URL_APP;
 
 let REGRAS = null;
 let ultimaVerificacao = 'tela-mensagem';
@@ -410,7 +410,7 @@ function desenharCartao(r) {
   ctx.fillStyle = '#0b3d91'; ctx.fillRect(0, H - 230, W, 230);
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
   ctx.font = '700 44px ' + fonte;
-  ctx.fillText('Confira mensagens grátis no app ' + NOME_APP + ':', W / 2, H - 200);
+  ctx.fillText('Na dúvida, confira grátis no app ' + NOME_APP, W / 2, H - 200);
   ctx.font = '800 46px ' + fonte;
   ctx.fillText(URL_APP.replace(/^https:\/\//, '').replace(/\/$/, ''), W / 2, H - 140);
   ctx.font = '600 40px ' + fonte;

@@ -1,6 +1,6 @@
 {
-  "name": "Golpe Não",
-  "short_name": "Golpe Não",
+  "name": "É Golpe?",
+  "short_name": "É Golpe?",
   "description": "Descubra se uma mensagem é golpe. Grátis e fácil.",
   "start_url": "./",
   "scope": "./",

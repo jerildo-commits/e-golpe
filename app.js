@@ -101,6 +101,7 @@ function analisarMensagem(texto) {
 function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id; });
   if (id === 'tela-video') iniciarVideo();
+  if (id === 'tela-contatos') montarFormContatos();
   window.speechSynthesis && speechSynthesis.cancel();
   window.scrollTo(0, 0);
   const titulo = document.querySelector('#' + id + ' h2, #' + id + ' .pergunta');
@@ -127,6 +128,7 @@ function mostrarResultado(nivel, motivos, fazer, dica) {
   if (dica) { elDica.hidden = false; elDica.innerHTML = '<p><strong>Dica sobre vídeos:</strong> ' + escaparHtml(dica) + '</p>'; }
   else { elDica.hidden = true; elDica.textContent = ''; }
 
+  montarBotoesContatos(nivel);
   textoParaOuvir = [r.titulo + '.', r.resumo, 'Por quê:', ...listaMotivos, 'O que fazer:', ...listaFazer, dica || ''].join(' ');
   mostrarTela('tela-resultado');
 }
@@ -142,13 +144,31 @@ function escaparHtml(s) {
 }
 
 // ---------- voz (grátis, do próprio navegador) ----------
+// Prefere vozes mais naturais (Google, Microsoft "Natural"/"Online", Apple "Luciana") em pt-BR
+function escolherVoz() {
+  const vozes = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith("pt"));
+  const nota = v => {
+    let n = 0;
+    const nome = v.name.toLowerCase();
+    if (v.lang.toLowerCase().replace("_", "-") === "pt-br") n += 10;
+    if (/natural|online|neural|premium|enhanced|aprimorad/.test(nome)) n += 8;
+    if (/google/.test(nome)) n += 6;
+    if (/luciana|francisca|thalita|antonio/.test(nome)) n += 4;
+    if (v.localService === false) n += 2;
+    return n;
+  };
+  return vozes.sort((a, b) => nota(b) - nota(a))[0] || null;
+}
+if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+
 function ouvir(texto) {
   if (!('speechSynthesis' in window)) { alert('Seu aparelho não tem leitura em voz.'); return; }
   speechSynthesis.cancel();
   const fala = new SpeechSynthesisUtterance(typeof texto === 'string' ? texto : textoParaOuvir);
   fala.lang = 'pt-BR';
-  fala.rate = 0.9;
-  const voz = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+  fala.rate = 0.95;
+  fala.pitch = 1;
+  const voz = escolherVoz();
   if (voz) fala.voice = voz;
   speechSynthesis.speak(fala);
 }
@@ -187,18 +207,118 @@ function analisarVideo(respostas) {
 }
 
 // ---------- golpes da semana ----------
+function formatarData(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+}
+
 function montarSemana() {
   const box = document.getElementById('lista-semana');
   box.innerHTML = '';
-  for (const g of REGRAS.golpesDaSemana) {
+  // Do mais novo para o mais antigo. Golpe sem data vai para o fim.
+  const lista = [...REGRAS.golpesDaSemana].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  for (const g of lista) {
     const div = document.createElement('div');
     div.className = 'cartao';
-    div.innerHTML = '<h3>⚠️ ' + escaparHtml(g.titulo) + '</h3><p>' + escaparHtml(g.como) +
+    const data = formatarData(g.data);
+    div.innerHTML = (data ? '<p class="data">📅 ' + data + '</p>' : '') +
+      '<h3>⚠️ ' + escaparHtml(g.titulo) + '</h3><p>' + escaparHtml(g.como) +
       '</p><p class="defesa">✅ ' + escaparHtml(g.defesa) + '</p>';
     box.appendChild(div);
   }
 }
 
+// ---------- etapa 4: pessoas de confiança ----------
+const CHAVE_CONTATOS = 'golpenao-contatos';
+let textoSuspeito = '';
+
+function lerContatos() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_CONTATOS)) || []; } catch (e) { return []; }
+}
+
+function numeroWhats(tel) {
+  let n = (tel || '').replace(/\D/g, '');
+  if (n.startsWith('55') && n.length >= 12) n = n.slice(2);
+  return n.replace(/^0+/, '');
+}
+
+function montarFormContatos() {
+  const box = document.getElementById('lista-contatos');
+  const atuais = lerContatos();
+  box.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const c = atuais[i] || { nome: '', tel: '' };
+    const div = document.createElement('div');
+    div.className = 'contato-form';
+    div.innerHTML = '<h3>Pessoa ' + (i + 1) + '</h3>' +
+      '<label class="rotulo" for="ct-nome-' + i + '">Nome:</label>' +
+      '<input id="ct-nome-' + i + '" type="text" autocomplete="off" placeholder="Ex.: Ana (filha)">' +
+      '<label class="rotulo" for="ct-tel-' + i + '">WhatsApp com DDD:</label>' +
+      '<input id="ct-tel-' + i + '" type="tel" inputmode="numeric" placeholder="Ex.: 11 98765-4321">';
+    box.appendChild(div);
+    document.getElementById('ct-nome-' + i).value = c.nome;
+    document.getElementById('ct-tel-' + i).value = c.tel;
+  }
+  document.getElementById('contatos-aviso').hidden = true;
+}
+
+function salvarContatos() {
+  const lista = [];
+  const aviso = document.getElementById('contatos-aviso');
+  aviso.hidden = false;
+  for (let i = 0; i < 3; i++) {
+    const nome = document.getElementById('ct-nome-' + i).value.trim();
+    const tel = document.getElementById('ct-tel-' + i).value.trim();
+    if (!nome && !tel) continue;
+    const n = numeroWhats(tel);
+    if (!nome || n.length < 10 || n.length > 11) {
+      aviso.className = 'erro';
+      aviso.textContent = 'Confira a pessoa ' + (i + 1) + ': precisa do nome e do WhatsApp com DDD (ex.: 11 98765-4321).';
+      return;
+    }
+    lista.push({ nome, tel });
+  }
+  try { localStorage.setItem(CHAVE_CONTATOS, JSON.stringify(lista)); } catch (e) {
+    aviso.className = 'erro'; aviso.textContent = 'Não consegui salvar neste celular.'; return;
+  }
+  aviso.className = 'rotulo';
+  aviso.textContent = lista.length ? '✅ Salvo! ' + lista.length + ' pessoa(s) cadastrada(s).' : 'Nenhuma pessoa cadastrada.';
+}
+
+function linkWhats(contato) {
+  const trecho = textoSuspeito.trim().slice(0, 1200);
+  const msg = 'Oi ' + contato.nome + ', recebi isto e fiquei na dúvida se é golpe. Pode me ajudar a conferir antes de eu fazer qualquer coisa?' +
+    (trecho ? '\n\n"' + trecho + '"' : '');
+  return 'https://wa.me/55' + numeroWhats(contato.tel) + '?text=' + encodeURIComponent(msg);
+}
+
+function montarBotoesContatos(nivel) {
+  const box = document.getElementById('res-contatos');
+  box.innerHTML = '';
+  if (nivel === 'normal') { box.hidden = true; return; }
+  box.hidden = false;
+  const contatos = lerContatos();
+  if (!contatos.length) {
+    const div = document.createElement('div');
+    div.className = 'convite';
+    div.innerHTML = '<p><strong>Na dúvida, pergunte a alguém de confiança.</strong> Cadastre um filho, neto ou amigo para perguntar com um toque.</p>';
+    const b = document.createElement('button');
+    b.className = 'btn grande'; b.textContent = '👨‍👩‍👧 Cadastrar pessoa de confiança';
+    b.addEventListener('click', () => mostrarTela('tela-contatos'));
+    div.appendChild(b);
+    box.appendChild(div);
+    return;
+  }
+  const h = document.createElement('h3'); h.textContent = 'Pergunte antes de fazer qualquer coisa:';
+  box.appendChild(h);
+  for (const c of contatos) {
+    const a = document.createElement('a');
+    a.className = 'btn grande whats';
+    a.href = linkWhats(c); a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = '📲 Perguntar para ' + c.nome;
+    box.appendChild(a);
+  }
+}
 
 // ---------- etapa 2: ler print (OCR no aparelho, Tesseract.js grátis) ----------
 const URL_TESSERACT = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -298,22 +418,26 @@ function ligarBotoes() {
     const texto = document.getElementById('texto-msg').value;
     if (!texto.trim()) { alert('Cole a mensagem na caixa antes de verificar.'); return; }
     ultimaVerificacao = 'tela-mensagem';
+    textoSuspeito = texto;
     const r = analisarMensagem(texto);
     mostrarResultado(r.nivel, r.motivos, r.fazer, null);
   });
-  document.getElementById('btn-sim').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; responderVideo(true); });
-  document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; responderVideo(false); });
+  document.getElementById('btn-sim').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(true); });
+  document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(false); });
   document.getElementById('btn-ouvir').addEventListener('click', () => ouvir());
   document.getElementById('btn-ouvir-pergunta').addEventListener('click', () => ouvir(document.getElementById('video-pergunta').textContent));
   document.getElementById('foto-print').addEventListener('change', aoEscolherFoto);
+  document.getElementById('foto-camera').addEventListener('change', aoEscolherFoto);
   document.getElementById('btn-verificar-print').addEventListener('click', () => {
     const texto = document.getElementById('texto-print').value;
     if (!texto.trim()) { alert('A caixa está vazia. Escolha outro print ou escreva a mensagem.'); return; }
     ultimaVerificacao = 'tela-print';
+    textoSuspeito = texto;
     const r = analisarMensagem(texto);
     mostrarResultado(r.nivel, r.motivos, r.fazer, null);
   });
   ligarFala();
+  document.getElementById('btn-salvar-contatos').addEventListener('click', salvarContatos);
   document.getElementById('btn-de-novo').addEventListener('click', () => {
     if (ultimaVerificacao === 'tela-mensagem') document.getElementById('texto-msg').value = '';
     if (ultimaVerificacao === 'tela-print') { document.getElementById('texto-print').value = ''; document.getElementById('print-texto-box').hidden = true; document.getElementById('print-miniatura').hidden = true; }

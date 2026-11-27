@@ -115,26 +115,31 @@
 
   "golpesDaSemana": [
     {
+      "data": "2026-11-27",
       "titulo": "Filho com número novo",
       "como": "Chega mensagem: \"Oi mãe, troquei de número, salva esse\". Logo depois a pessoa pede um Pix urgente para pagar uma conta.",
       "defesa": "Ligue para o seu filho no número antigo antes de mandar qualquer dinheiro."
     },
     {
+      "data": "2026-11-25",
       "titulo": "Falsa central do banco",
       "como": "Alguém liga ou manda mensagem dizendo que houve uma compra estranha no seu cartão e pede o código que chegou por SMS.",
       "defesa": "Desligue. Ligue você para o número que está atrás do seu cartão. Banco nunca pede código ou senha."
     },
     {
+      "data": "2026-11-22",
       "titulo": "Taxa dos Correios",
       "como": "SMS diz que sua encomenda está parada e que você precisa pagar uma pequena taxa num link.",
       "defesa": "Não clique. Confira a encomenda só no site oficial correios.com.br."
     },
     {
+      "data": "2026-11-20",
       "titulo": "Dinheiro esquecido / benefício liberado",
       "como": "Mensagem ou vídeo diz que você tem dinheiro a receber do governo e pede seus dados ou uma taxa para liberar.",
       "defesa": "Consulte só no site oficial gov.br. Nada do governo pede taxa por Pix."
     },
     {
+      "data": "2026-11-18",
       "titulo": "Famoso vendendo remédio milagroso",
       "como": "Vídeo com médico ou artista famoso vendendo remédio que cura tudo ou emagrece rápido, com desconto só hoje.",
       "defesa": "O rosto e a voz podem ser falsos. Não compre por link de anúncio. Pergunte ao seu médico."

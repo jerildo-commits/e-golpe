@@ -25,6 +25,7 @@
       <button class="btn grande" data-ir="tela-print">📷 Mandar print</button>
       <button class="btn grande" data-ir="tela-video">🎬 Vi um vídeo suspeito</button>
       <button class="btn secundario" data-ir="tela-semana">📢 Golpes da semana</button>
+      <button class="btn secundario" data-ir="tela-contatos">👨‍👩‍👧 Pessoas de confiança</button>
     </section>
 
     <!-- MENSAGEM -->
@@ -87,6 +88,7 @@
       <h3>O que fazer:</h3>
       <ul id="res-fazer" class="lista fazer"></ul>
       <div id="res-dica" class="dica" hidden></div>
+      <div id="res-contatos" hidden></div>
       <button class="btn grande" id="btn-de-novo">🔁 Verificar outra</button>
       <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
     </section>
@@ -96,6 +98,16 @@
       <h2>Golpes da semana</h2>
       <p>Os golpes que mais estão aparecendo. Fique de olho!</p>
       <div id="lista-semana"></div>
+      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+    </section>
+
+    <!-- PESSOAS DE CONFIANÇA (etapa 4) -->
+    <section id="tela-contatos" class="tela" hidden>
+      <h2>Pessoas de confiança</h2>
+      <p>Cadastre até 3 pessoas para perguntar antes de cair num golpe. Fica salvo só neste celular.</p>
+      <div id="lista-contatos"></div>
+      <button class="btn grande verde" id="btn-salvar-contatos">💾 Salvar</button>
+      <p id="contatos-aviso" class="rotulo" hidden></p>
       <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
     </section>
 

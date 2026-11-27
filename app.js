@@ -224,6 +224,13 @@ function montarSemana() {
     div.innerHTML = (data ? '<p class="data">📅 ' + data + '</p>' : '') +
       '<h3>⚠️ ' + escaparHtml(g.titulo) + '</h3><p>' + escaparHtml(g.como) +
       '</p><p class="defesa">✅ ' + escaparHtml(g.defesa) + '</p>';
+    if (/^https:\/\//.test(g.video || '')) {
+      const a = document.createElement('a');
+      a.className = 'btn grande video';
+      a.href = g.video; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = '▶️ Ver vídeo do Jerildo';
+      div.appendChild(a);
+    }
     box.appendChild(div);
   }
 }

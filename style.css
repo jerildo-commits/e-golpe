@@ -229,3 +229,11 @@ a.btn { text-decoration: none; }
 .btn.whats { background: linear-gradient(135deg, #1faa53 0%, #0a7a3a 100%); justify-content: center; }
 .convite { background: #fff8e1; border: 2px solid #ffb300; border-radius: 18px; padding: 8px 16px 16px; margin: 20px 0; }
 .btn.video { justify-content: center; background: linear-gradient(135deg, #c13584 0%, #833ab4 100%); margin-top: 8px; }
+
+/* divulgação: mandar app, cartão de alerta, autor */
+.btn.compartilhar { border-color: #1faa53; color: #0a7a3a; }
+.alerta-box { background: #fff; border: 2px solid var(--borda); border-radius: 18px; padding: 8px 16px 16px; margin: 20px 0; }
+.btn.alerta { justify-content: center; background: linear-gradient(135deg, #e0213f 0%, #b3001e 100%); }
+.alerta-previa { display: block; width: 100%; max-width: 360px; margin: 14px auto 0; border-radius: 14px; box-shadow: var(--sombra); }
+.rodape .autor { margin-top: 10px; }
+.rodape a { color: var(--azul-2); font-weight: 700; }

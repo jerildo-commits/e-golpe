@@ -5,6 +5,10 @@
 const NOME_APP = 'Golpe Não';
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
+// Divulgação: endereço do app no ar e perfil do autor.
+const URL_APP = 'https://jerildo-commits.github.io/golpe-nao/';
+const PERFIL_IG = '@jerildooficial';
+const MSG_MANDAR_APP = 'Instala esse app no seu celular: ele avisa se uma mensagem é golpe. É grátis e não pede cadastro.\n' + URL_APP;
 
 let REGRAS = null;
 let ultimaVerificacao = 'tela-mensagem';
@@ -92,6 +96,7 @@ function analisarMensagem(texto) {
     nivel,
     pontos,
     sinais: [...ids],
+    nomes: achados.map(a => (REGRAS.sinais.find(s => s.id === a.id) || {}).nome || (a.id === 'link' ? 'Link estranho' : '')).filter(Boolean),
     motivos: achados.map(a => a.motivo),
     fazer: achados.map(a => a.fazer),
   };
@@ -110,7 +115,10 @@ function mostrarTela(id) {
 
 const ICONES = { golpe: '🔴', suspeito: '🟡', normal: '🟢' };
 
-function mostrarResultado(nivel, motivos, fazer, dica) {
+let ultimoResultado = null;
+
+function mostrarResultado(nivel, motivos, fazer, dica, nomes) {
+  ultimoResultado = { nivel, motivos, fazer, nomes: nomes || [] };
   const r = REGRAS.respostas[nivel];
   const caixa = document.getElementById('resultado-caixa');
   caixa.className = 'resultado ' + nivel;
@@ -129,6 +137,9 @@ function mostrarResultado(nivel, motivos, fazer, dica) {
   else { elDica.hidden = true; elDica.textContent = ''; }
 
   montarBotoesContatos(nivel);
+  document.getElementById('res-alerta').hidden = nivel === 'normal';
+  document.getElementById('alerta-aviso').hidden = true;
+  document.getElementById('alerta-previa').hidden = true;
   textoParaOuvir = [r.titulo + '.', r.resumo, 'Por quê:', ...listaMotivos, 'O que fazer:', ...listaFazer, dica || ''].join(' ');
   mostrarTela('tela-resultado');
 }
@@ -194,7 +205,7 @@ function responderVideo(sim) {
   videoIndice++;
   if (videoIndice < REGRAS.video.perguntas.length) { mostrarPerguntaVideo(); return; }
   const r = analisarVideo(videoRespostas);
-  mostrarResultado(r.nivel, r.motivos, [REGRAS.video.fazerPadrao], REGRAS.video.dica);
+  mostrarResultado(r.nivel, r.motivos, [REGRAS.video.fazerPadrao], REGRAS.video.dica, ['Vídeo suspeito']);
 }
 
 function analisarVideo(respostas) {
@@ -327,6 +338,107 @@ function montarBotoesContatos(nivel) {
   }
 }
 
+// ---------- divulgação: mandar o app e cartão de alerta ----------
+function abrirWhatsTexto(texto) {
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+}
+
+async function mandarApp() {
+  if (navigator.share) {
+    try { await navigator.share({ title: NOME_APP, text: MSG_MANDAR_APP }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  abrirWhatsTexto(MSG_MANDAR_APP);
+}
+
+// Quebra o texto em linhas que cabem na largura.
+function quebrarLinhas(ctx, texto, largura) {
+  const linhas = [];
+  let atual = '';
+  for (const palavra of texto.split(/\s+/)) {
+    const teste = atual ? atual + ' ' + palavra : palavra;
+    if (ctx.measureText(teste).width > largura && atual) { linhas.push(atual); atual = palavra; }
+    else atual = teste;
+  }
+  if (atual) linhas.push(atual);
+  return linhas;
+}
+
+function escreverBloco(ctx, texto, x, y, largura, alturaLinha, maxLinhas) {
+  let linhas = quebrarLinhas(ctx, texto, largura);
+  if (maxLinhas && linhas.length > maxLinhas) {
+    linhas = linhas.slice(0, maxLinhas);
+    linhas[maxLinhas - 1] = linhas[maxLinhas - 1].replace(/\s*\S*$/, '') + '…';
+  }
+  linhas.forEach((l, i) => ctx.fillText(l, x, y + i * alturaLinha));
+  return y + linhas.length * alturaLinha;
+}
+
+// Cartão 1080x1350 (4:5). Não inclui o texto da mensagem da pessoa (privacidade).
+function desenharCartao(r) {
+  const W = 1080, H = 1350, M = 80;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const golpe = r.nivel === 'golpe';
+  const cor = golpe ? '#b3001e' : '#7a5a00';
+  const fundo = golpe ? '#fde6ea' : '#fff4c7';
+  const fonte = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+
+  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = cor; ctx.fillRect(0, 0, W, 300);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.font = '800 96px ' + fonte;
+  ctx.fillText(golpe ? '⚠️ CUIDADO!' : '⚠️ ATENÇÃO!', W / 2, 60);
+  ctx.font = '700 52px ' + fonte;
+  ctx.fillText(golpe ? 'Golpe circulando' : 'Mensagem suspeita', W / 2, 185);
+
+  ctx.textAlign = 'left';
+  let y = 360;
+  const nome = r.nomes[0] || (golpe ? 'Golpe' : 'Suspeito');
+  ctx.fillStyle = cor; ctx.font = '800 72px ' + fonte;
+  y = escreverBloco(ctx, nome, M, y, W - 2 * M, 84, 2) + 30;
+
+  ctx.fillStyle = '#14213d'; ctx.font = '500 46px ' + fonte;
+  y = escreverBloco(ctx, r.motivos[0] || '', M, y, W - 2 * M, 60, 5) + 40;
+
+  const conselho = (r.fazer[0] || 'Não mande dinheiro antes de confirmar por telefone.');
+  ctx.fillStyle = '#0a7a3a'; ctx.font = '800 48px ' + fonte;
+  escreverBloco(ctx, '✅ ' + conselho, M, y, W - 2 * M, 62, 5);
+
+  // Rodapé com o app e o perfil
+  ctx.fillStyle = '#0b3d91'; ctx.fillRect(0, H - 230, W, 230);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  ctx.font = '700 44px ' + fonte;
+  ctx.fillText('Confira mensagens grátis no app ' + NOME_APP + ':', W / 2, H - 200);
+  ctx.font = '800 46px ' + fonte;
+  ctx.fillText(URL_APP.replace(/^https:\/\//, '').replace(/\/$/, ''), W / 2, H - 140);
+  ctx.font = '600 40px ' + fonte;
+  ctx.fillText('Dicas toda semana: ' + PERFIL_IG, W / 2, H - 75);
+  return c;
+}
+
+async function compartilharAlerta() {
+  if (!ultimoResultado) return;
+  const aviso = document.getElementById('alerta-aviso');
+  const previa = document.getElementById('alerta-previa');
+  const canvas = desenharCartao(ultimoResultado);
+  const texto = '⚠️ Cuidado com este golpe! Confira mensagens suspeitas no app grátis ' + NOME_APP + ': ' + URL_APP;
+  const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'));
+  previa.src = canvas.toDataURL('image/png'); previa.hidden = false;
+  const arquivo = blob && new File([blob], 'alerta-golpe.png', { type: 'image/png' });
+  if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+    try { await navigator.share({ files: [arquivo], text: texto }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  // Sem compartilhamento de imagem: baixa a imagem e mostra como mandar.
+  const a = document.createElement('a');
+  a.href = previa.src; a.download = 'alerta-golpe.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  aviso.hidden = false;
+  aviso.textContent = 'A imagem foi salva no aparelho (ou segure o dedo nela para salvar). Depois é só mandar no WhatsApp.';
+}
+
 // ---------- etapa 2: ler print (OCR no aparelho, Tesseract.js grátis) ----------
 const URL_TESSERACT = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 let promessaTesseract = null;
@@ -427,7 +539,7 @@ function ligarBotoes() {
     ultimaVerificacao = 'tela-mensagem';
     textoSuspeito = texto;
     const r = analisarMensagem(texto);
-    mostrarResultado(r.nivel, r.motivos, r.fazer, null);
+    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes);
   });
   document.getElementById('btn-sim').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(true); });
   document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(false); });
@@ -441,9 +553,11 @@ function ligarBotoes() {
     ultimaVerificacao = 'tela-print';
     textoSuspeito = texto;
     const r = analisarMensagem(texto);
-    mostrarResultado(r.nivel, r.motivos, r.fazer, null);
+    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes);
   });
   ligarFala();
+  document.getElementById('btn-mandar-app').addEventListener('click', mandarApp);
+  document.getElementById('btn-alerta').addEventListener('click', () => compartilharAlerta().catch(e => console.error(e)));
   document.getElementById('btn-salvar-contatos').addEventListener('click', salvarContatos);
   document.getElementById('btn-de-novo').addEventListener('click', () => {
     if (ultimaVerificacao === 'tela-mensagem') document.getElementById('texto-msg').value = '';

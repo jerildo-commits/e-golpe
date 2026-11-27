@@ -1,0 +1,143 @@
+{
+  "versao": "2026-11-27",
+  "observacao": "Arquivo de regras do app. Pode ser atualizado sem mexer no app. Termos podem ter acento ou nao: o app normaliza tudo.",
+
+  "limites": { "golpe": 6, "suspeito": 3 },
+
+  "sinais": [
+    {
+      "id": "troca_numero",
+      "nome": "Troca de número",
+      "peso": 4,
+      "termos": ["troquei de numero", "mudei de numero", "meu novo numero", "esse e meu novo", "este e meu novo", "meu novo zap", "meu novo whats", "novo whatsapp", "numero novo", "salva esse numero", "salva meu novo", "pode apagar o outro", "apaga o numero antigo", "celular quebrou", "perdi meu celular", "perdi o celular", "roubaram meu celular"],
+      "motivo": "A pessoa diz que trocou de número. Esse é o golpe mais comum do WhatsApp: alguém finge ser seu parente.",
+      "fazer": "Ligue para a pessoa no número ANTIGO, que você já tinha salvo, e confirme."
+    },
+    {
+      "id": "dinheiro",
+      "nome": "Pedido de dinheiro",
+      "peso": 3,
+      "termos": ["pix", "chave pix", "faz um pix", "manda um pix", "transferencia", "transferir", "deposito", "depositar", "boleto", "pagar uma conta", "pagar um boleto", "me empresta", "emprestar", "emprestimo", "te devolvo", "devolvo amanha", "preciso de dinheiro", "preciso de uma ajuda", "taxa", "pagamento pendente"],
+      "motivo": "A mensagem pede dinheiro (Pix, boleto, transferência ou empréstimo).",
+      "fazer": "Não mande Pix nem pague boleto antes de confirmar com a pessoa por telefone."
+    },
+    {
+      "id": "urgencia",
+      "nome": "Pressa e ameaça",
+      "peso": 2,
+      "termos": ["urgente", "urgencia", "agora mesmo", "o quanto antes", "hoje ainda", "ultimo dia", "ultimas horas", "so hoje", "imediatamente", "rapido", "conta sera bloqueada", "conta bloqueada", "sera bloqueado", "sera cancelado", "sera suspenso", "cpf sera", "nome sujo", "negativado", "evite o bloqueio", "regularize", "prazo final", "compra nao reconhecida", "compra suspeita"],
+      "motivo": "A mensagem tem pressa ou ameaça. O golpista quer que você aja sem pensar.",
+      "fazer": "Respire. Ninguém sério exige que você resolva tudo em minutos. Pare e pergunte a alguém de confiança."
+    },
+    {
+      "id": "dados",
+      "nome": "Pedido de dados",
+      "peso": 4,
+      "termos": ["senha", "codigo de seguranca", "codigo de verificacao", "codigo que chegou", "codigo que voce recebeu", "codigo por sms", "codigo do sms", "me passa o codigo", "token", "cpf", "numero do cartao", "dados do cartao", "cvv", "data de nascimento", "confirme seus dados", "atualize seus dados", "atualizar cadastro", "validar seus dados"],
+      "motivo": "A mensagem pede senha, código ou documentos. Banco e empresas sérias NUNCA pedem isso por mensagem.",
+      "fazer": "Nunca passe senha, código do SMS, CPF ou número do cartão por mensagem."
+    },
+    {
+      "id": "premio",
+      "nome": "Prêmio ou dinheiro fácil",
+      "peso": 3,
+      "termos": ["voce ganhou", "foi sorteado", "foi sorteada", "parabens voce", "resgate seu premio", "resgatar premio", "premio", "valores a receber", "dinheiro esquecido", "voce tem direito", "indenizacao", "restituicao", "beneficio liberado", "saque liberado", "liberado para voce", "renda extra", "ganhe dinheiro", "lucro garantido", "brinde"],
+      "motivo": "A mensagem promete prêmio, benefício ou dinheiro fácil. Isso é isca comum de golpe.",
+      "fazer": "Não clique e não pague nenhuma \"taxa\" para receber prêmio. Confira só no site oficial."
+    },
+    {
+      "id": "falsa_empresa",
+      "nome": "Diz ser banco ou órgão",
+      "peso": 1,
+      "termos": ["central de seguranca", "setor de seguranca", "gerente do banco", "seu banco", "caixa", "banco do brasil", "bradesco", "itau", "nubank", "santander", "inss", "receita federal", "correios", "detran", "serasa", "gov.br", "governo federal", "whatsapp", "equipe do whatsapp", "suporte"],
+      "motivo": "A mensagem diz ser de banco, Correios ou governo. Golpistas usam esses nomes para parecer sérios.",
+      "fazer": "Ligue você mesmo para o número oficial (atrás do cartão ou no site oficial). Não use o número da mensagem."
+    },
+    {
+      "id": "parente",
+      "nome": "Finge ser parente",
+      "peso": 1,
+      "termos": ["oi mae", "oi pai", "oi vo", "oi vovo", "mae sou eu", "pai sou eu", "e seu filho", "e sua filha", "e o seu neto", "e sua neta", "sou eu seu filho", "sou eu sua filha", "adivinha quem e"],
+      "motivo": "A mensagem chama você de mãe, pai ou vó sem dizer o nome. Golpistas fazem isso para se passar por família.",
+      "fazer": "Faça uma pergunta que só seu parente sabe, ou ligue para ele."
+    }
+  ],
+
+  "combinacoes": [
+    { "sinais": ["troca_numero", "dinheiro"], "bonus": 3 },
+    { "sinais": ["parente", "dinheiro"], "bonus": 2 },
+    { "sinais": ["falsa_empresa", "dados"], "bonus": 2 },
+    { "sinais": ["premio", "link"], "bonus": 2 }
+  ],
+
+  "links": {
+    "pesoLinkComum": 1,
+    "pesoLinkSuspeito": 4,
+    "encurtadores": ["bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "t.co", "rb.gy", "abre.ai", "shorturl.at", "encurtador.com.br", "goo.gl", "ow.ly", "tiny.cc", "l1nk.dev", "linktr.ee"],
+    "finaisSuspeitos": [".xyz", ".top", ".online", ".site", ".click", ".info", ".shop", ".live", ".buzz", ".icu", ".vip", ".store", ".fun"],
+    "marcasImitadas": ["caixa", "bb", "bancodobrasil", "itau", "bradesco", "nubank", "santander", "inter", "picpay", "mercadopago", "mercadolivre", "gov", "receita", "inss", "correios", "detran", "serasa", "whatsapp", "magalu", "shopee"],
+    "dominiosOficiais": ["caixa.gov.br", "bb.com.br", "itau.com.br", "bradesco.com.br", "nubank.com.br", "santander.com.br", "bancointer.com.br", "picpay.com", "mercadopago.com.br", "mercadolivre.com.br", "gov.br", "correios.com.br", "serasa.com.br", "whatsapp.com", "magazineluiza.com.br", "shopee.com.br"],
+    "motivoComum": "A mensagem tem um link. Links em mensagens podem levar a sites falsos.",
+    "motivoSuspeito": "O link é estranho: é encurtado ou imita o nome de um banco/órgão, mas não é o site oficial.",
+    "fazer": "Não clique no link. Se quiser conferir, abra você mesmo o aplicativo oficial do banco ou da loja."
+  },
+
+  "respostas": {
+    "golpe": {
+      "titulo": "GOLPE",
+      "resumo": "Encontramos vários sinais de golpe.",
+      "fazerPadrao": "Não responda, não clique e não mande dinheiro. Mostre para alguém de confiança."
+    },
+    "suspeito": {
+      "titulo": "SUSPEITO",
+      "resumo": "Encontramos sinais que pedem cuidado.",
+      "fazerPadrao": "Antes de fazer qualquer coisa, confirme com a pessoa ou empresa por telefone."
+    },
+    "normal": {
+      "titulo": "PARECE NORMAL",
+      "resumo": "Não encontramos sinais de golpe.",
+      "fazerPadrao": "Mesmo assim: nunca passe senha ou código do SMS, e desconfie se pedirem dinheiro depois."
+    }
+  },
+
+  "video": {
+    "limites": { "golpe": 5, "suspeito": 2 },
+    "perguntas": [
+      { "texto": "Aparece uma pessoa famosa, médico ou apresentador vendendo algum produto?", "peso": 2, "motivo": "Famosos e médicos de verdade quase nunca vendem produto milagroso em vídeo de rede social. Golpistas copiam o rosto e a voz deles." },
+      { "texto": "O vídeo promete cura, emagrecimento rápido ou dinheiro fácil?", "peso": 3, "motivo": "Promessa de cura, emagrecer rápido ou ganhar dinheiro fácil é a isca mais comum de golpe." },
+      { "texto": "Pede para clicar em link, mandar Pix, ou fala em desconto \"só hoje\"?", "peso": 3, "motivo": "Pressa (\"só hoje\") e pedido de link ou Pix são sinais fortes de golpe." },
+      { "texto": "Diz que o governo ou um banco está liberando dinheiro, benefício ou indenização?", "peso": 3, "motivo": "Governo e bancos não anunciam dinheiro liberado em vídeo com link. Isso é golpe muito comum." },
+      { "texto": "A boca, a voz ou o rosto parecem estranhos, robóticos ou fora de sincronia?", "peso": 2, "motivo": "Voz robótica ou boca fora do tempo pode ser vídeo feito por computador." }
+    ],
+    "fazerPadrao": "Não clique no link do vídeo e não pague nada. Procure a notícia no site oficial ou pergunte a alguém de confiança.",
+    "dica": "Não dá para ter certeza só olhando: hoje dá para imitar rosto e voz de qualquer pessoa. Por isso, desconfie do que o vídeo PEDE, e não de quem aparece. Famoso de verdade não vende remédio milagroso em anúncio. Notícia de dinheiro liberado você confere no site oficial (gov.br) ou no aplicativo do seu banco. Na dúvida, não compre e não clique."
+  },
+
+  "golpesDaSemana": [
+    {
+      "titulo": "Filho com número novo",
+      "como": "Chega mensagem: \"Oi mãe, troquei de número, salva esse\". Logo depois a pessoa pede um Pix urgente para pagar uma conta.",
+      "defesa": "Ligue para o seu filho no número antigo antes de mandar qualquer dinheiro."
+    },
+    {
+      "titulo": "Falsa central do banco",
+      "como": "Alguém liga ou manda mensagem dizendo que houve uma compra estranha no seu cartão e pede o código que chegou por SMS.",
+      "defesa": "Desligue. Ligue você para o número que está atrás do seu cartão. Banco nunca pede código ou senha."
+    },
+    {
+      "titulo": "Taxa dos Correios",
+      "como": "SMS diz que sua encomenda está parada e que você precisa pagar uma pequena taxa num link.",
+      "defesa": "Não clique. Confira a encomenda só no site oficial correios.com.br."
+    },
+    {
+      "titulo": "Dinheiro esquecido / benefício liberado",
+      "como": "Mensagem ou vídeo diz que você tem dinheiro a receber do governo e pede seus dados ou uma taxa para liberar.",
+      "defesa": "Consulte só no site oficial gov.br. Nada do governo pede taxa por Pix."
+    },
+    {
+      "titulo": "Famoso vendendo remédio milagroso",
+      "como": "Vídeo com médico ou artista famoso vendendo remédio que cura tudo ou emagrece rápido, com desconto só hoje.",
+      "defesa": "O rosto e a voz podem ser falsos. Não compre por link de anúncio. Pergunte ao seu médico."
+    }
+  ]
+}

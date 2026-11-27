@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3d91">
+  <title>Golpe Não</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone-192.png">
+  <link rel="apple-touch-icon" href="icone-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <header class="topo">
+    <h1 class="nome-app">Golpe Não</h1>
+    <p class="sub">Confira antes de cair num golpe</p>
+  </header>
+
+  <main>
+    <!-- TELA INICIAL -->
+    <section id="tela-inicio" class="tela">
+      <p class="pergunta">O que aconteceu?</p>
+      <button class="btn grande" data-ir="tela-mensagem">💬 Recebi uma mensagem estranha</button>
+      <button class="btn grande" data-ir="tela-print">📷 Mandar print</button>
+      <button class="btn grande" data-ir="tela-video">🎬 Vi um vídeo suspeito</button>
+      <button class="btn secundario" data-ir="tela-semana">📢 Golpes da semana</button>
+    </section>
+
+    <!-- MENSAGEM -->
+    <section id="tela-mensagem" class="tela" hidden>
+      <h2>Recebi uma mensagem estranha</h2>
+      <label for="texto-msg" class="rotulo">Cole aqui a mensagem que você recebeu:</label>
+      <textarea id="texto-msg" rows="7" placeholder="Toque aqui e escolha &quot;Colar&quot;"></textarea>
+      <button class="btn grande" id="btn-falar" hidden>🎤 Falar a mensagem</button>
+      <p id="falar-status" class="rotulo" hidden></p>
+      <button class="btn grande verde" id="btn-verificar">✅ Verificar</button>
+      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+    </section>
+
+    <!-- PRINT (etapa 2: lê o texto da foto no próprio aparelho) -->
+    <section id="tela-print" class="tela" hidden>
+      <h2>Mandar print</h2>
+      <p class="rotulo">Escolha a foto da tela (print) da mensagem, ou tire uma foto dela:</p>
+      <label class="btn grande" for="foto-print">🖼️ Escolher ou tirar foto</label>
+      <input type="file" id="foto-print" accept="image/*" hidden>
+      <img id="print-miniatura" class="miniatura" alt="Print escolhido" hidden>
+      <div id="print-lendo" class="aviso" hidden>
+        <p><strong>Lendo a mensagem…</strong></p>
+        <progress id="print-progresso" max="100" value="0"></progress>
+        <p id="print-etapa"></p>
+      </div>
+      <p id="print-erro" class="erro" hidden></p>
+      <div id="print-texto-box" hidden>
+        <label for="texto-print" class="rotulo">Confira se o texto está certo:</label>
+        <textarea id="texto-print" rows="7"></textarea>
+        <button class="btn grande verde" id="btn-verificar-print">✅ Verificar</button>
+      </div>
+      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+    </section>
+
+    <!-- VÍDEO -->
+    <section id="tela-video" class="tela" hidden>
+      <h2>Vi um vídeo suspeito</h2>
+      <p class="progresso" id="video-progresso"></p>
+      <p class="pergunta" id="video-pergunta"></p>
+      <button class="btn ouvir" id="btn-ouvir-pergunta">🔊 Ouvir a pergunta</button>
+      <div class="sim-nao">
+        <button class="btn grande sim" id="btn-sim">SIM</button>
+        <button class="btn grande nao" id="btn-nao">NÃO</button>
+      </div>
+      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+    </section>
+
+    <!-- RESULTADO -->
+    <section id="tela-resultado" class="tela" hidden>
+      <div id="resultado-caixa" class="resultado">
+        <p class="res-icone" id="res-icone"></p>
+        <p class="res-titulo" id="res-titulo"></p>
+        <p class="res-resumo" id="res-resumo"></p>
+      </div>
+      <button class="btn grande ouvir" id="btn-ouvir">🔊 Ouvir o resultado</button>
+      <h3>Por quê?</h3>
+      <ul id="res-motivos" class="lista"></ul>
+      <h3>O que fazer:</h3>
+      <ul id="res-fazer" class="lista fazer"></ul>
+      <div id="res-dica" class="dica" hidden></div>
+      <button class="btn grande" id="btn-de-novo">🔁 Verificar outra</button>
+      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+    </section>
+
+    <!-- GOLPES DA SEMANA -->
+    <section id="tela-semana" class="tela" hidden>
+      <h2>Golpes da semana</h2>
+      <p>Os golpes que mais estão aparecendo. Fique de olho!</p>
+      <div id="lista-semana"></div>
+      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+    </section>
+
+    <p id="erro-regras" class="erro" hidden>Não consegui carregar a lista de golpes. Verifique a internet e abra o app de novo.</p>
+  </main>
+
+  <footer class="rodape">
+    <p>Este app ajuda, mas não substitui o bom senso. Na dúvida, <strong>não mande dinheiro</strong> e fale com alguém de confiança.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

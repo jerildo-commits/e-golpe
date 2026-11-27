@@ -1,0 +1,65 @@
+// Service worker do app. Ao mudar html/css/js, suba a VERSAO para os celulares baixarem o novo.
+const VERSAO = 'v1';
+const CACHE_APP = 'golpe-app-' + VERSAO;
+const CACHE_EXTRA = 'golpe-extra'; // Tesseract e dados de idioma (não precisa limpar a cada versão)
+
+const ARQUIVOS_APP = [
+  './',
+  'index.html',
+  'style.css',
+  'app.js',
+  'golpes.json',
+  'manifest.webmanifest',
+  'icone-192.png',
+  'icone-512.png',
+  'icone-maskable-512.png'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_APP).then(c => c.addAll(ARQUIVOS_APP)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(nomes => Promise.all(nomes
+        .filter(n => n.startsWith('golpe-app-') && n !== CACHE_APP)
+        .map(n => caches.delete(n))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Lista de golpes: rede primeiro, cache como reserva
+  if (url.origin === location.origin && url.pathname.endsWith('/golpes.json')) {
+    e.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then(resp => {
+          if (resp.ok) { const copia = resp.clone(); caches.open(CACHE_APP).then(c => c.put('golpes.json', copia)); }
+          return resp;
+        })
+        .catch(() => caches.match('golpes.json'))
+    );
+    return;
+  }
+
+  // Arquivos do próprio app: cache primeiro
+  if (url.origin === location.origin) {
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).catch(() => caches.match('index.html')))
+    );
+    return;
+  }
+
+  // Tesseract (CDN) e dados de idioma: guarda depois do primeiro uso
+  e.respondWith(
+    caches.open(CACHE_EXTRA).then(c => c.match(req).then(r => r || fetch(req).then(resp => {
+      if (resp.ok || resp.type === 'opaque') c.put(req, resp.clone());
+      return resp;
+    })))
+  );
+});

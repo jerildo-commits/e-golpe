@@ -1,0 +1,129 @@
+/* Golpe Não — visual para idosos: letra grande, alto contraste, nada escondido */
+:root {
+  --fundo: #ffffff;
+  --texto: #111111;
+  --azul: #0b3d91;
+  --azul-claro: #e8eefb;
+  --verde: #0a6b2e;
+  --verde-fundo: #e3f5e9;
+  --amarelo: #7a5a00;
+  --amarelo-fundo: #fff4c2;
+  --vermelho: #b00020;
+  --vermelho-fundo: #fde4e7;
+  --borda: #333333;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 22px; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.45;
+}
+
+.topo {
+  background: var(--azul);
+  color: #fff;
+  padding: 18px 16px 14px;
+  text-align: center;
+}
+.topo h1 { margin: 0; font-size: 1.6rem; }
+.topo .sub { margin: 4px 0 0; font-size: 1rem; }
+
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+
+h2 { font-size: 1.35rem; margin: 8px 0 16px; color: var(--azul); }
+h3 { font-size: 1.15rem; margin: 22px 0 8px; }
+
+.pergunta { font-size: 1.25rem; font-weight: bold; margin: 8px 0 18px; }
+.progresso { font-size: 1rem; margin: 0; color: #333; }
+.rotulo { display: block; font-weight: bold; margin-bottom: 8px; }
+
+.btn {
+  display: block;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 20px 16px;
+  font-size: 1.15rem;
+  font-weight: bold;
+  font-family: inherit;
+  text-align: left;
+  border-radius: 14px;
+  border: 3px solid var(--azul);
+  background: var(--azul);
+  color: #fff;
+  cursor: pointer;
+  min-height: 72px;
+}
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible, textarea:focus-visible { outline: 5px solid #ff9800; outline-offset: 3px; }
+.btn.grande { font-size: 1.25rem; }
+.btn.secundario { background: #fff; color: var(--azul); }
+.btn.verde { background: var(--verde); border-color: var(--verde); text-align: center; }
+.btn.ouvir { background: #fff; color: var(--texto); border-color: var(--borda); text-align: center; }
+
+.sim-nao { display: flex; gap: 14px; }
+.sim-nao .btn { text-align: center; font-size: 1.5rem; min-height: 96px; }
+.btn.sim { background: var(--vermelho); border-color: var(--vermelho); }
+.btn.nao { background: var(--verde); border-color: var(--verde); }
+
+textarea {
+  width: 100%;
+  font-size: 1.1rem;
+  font-family: inherit;
+  padding: 14px;
+  border: 3px solid var(--borda);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  resize: vertical;
+}
+
+.aviso, .dica {
+  background: var(--azul-claro);
+  border: 3px solid var(--azul);
+  border-radius: 14px;
+  padding: 6px 16px;
+  margin-bottom: 18px;
+}
+.dica { margin-top: 20px; }
+
+.resultado {
+  border: 4px solid var(--borda);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.resultado p { margin: 4px 0; }
+.res-icone { font-size: 3rem; line-height: 1; }
+.res-titulo { font-size: 2rem; font-weight: bold; }
+.res-resumo { font-size: 1.15rem; }
+.resultado.golpe { background: var(--vermelho-fundo); border-color: var(--vermelho); color: var(--vermelho); }
+.resultado.suspeito { background: var(--amarelo-fundo); border-color: var(--amarelo); color: var(--amarelo); }
+.resultado.normal { background: var(--verde-fundo); border-color: var(--verde); color: var(--verde); }
+
+.lista { padding-left: 1.2em; margin: 0; }
+.lista li { margin-bottom: 10px; }
+.lista.fazer li { font-weight: bold; }
+
+.cartao {
+  border: 3px solid var(--borda);
+  border-radius: 14px;
+  padding: 4px 16px 12px;
+  margin-bottom: 16px;
+}
+.cartao h3 { color: var(--vermelho); margin-top: 12px; }
+.cartao .defesa { font-weight: bold; color: var(--verde); }
+
+.erro { color: var(--vermelho); font-weight: bold; }
+
+.rodape { max-width: 640px; margin: 10px auto 30px; padding: 0 16px; font-size: 1rem; }
+
+/* etapa 2 */
+.miniatura { display:block; max-width:60%; max-height:220px; margin:12px auto; border:2px solid #333; border-radius:8px; }
+progress { width:100%; height:28px; }
+label.btn { display:block; text-align:center; cursor:pointer; }

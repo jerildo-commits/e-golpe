@@ -42,7 +42,9 @@
     <section id="tela-print" class="tela" hidden>
       <h2>Mandar print</h2>
       <p class="rotulo">Escolha a foto da tela (print) da mensagem, ou tire uma foto dela:</p>
-      <label class="btn grande" for="foto-print">🖼️ Escolher ou tirar foto</label>
+      <label class="btn grande" for="foto-camera">📸 Tirar foto agora</label>
+      <input type="file" id="foto-camera" accept="image/*" capture="environment" hidden>
+      <label class="btn grande" for="foto-print">🖼️ Escolher da galeria</label>
       <input type="file" id="foto-print" accept="image/*" hidden>
       <img id="print-miniatura" class="miniatura" alt="Print escolhido" hidden>
       <div id="print-lendo" class="aviso" hidden>

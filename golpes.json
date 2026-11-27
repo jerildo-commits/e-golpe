@@ -25,7 +25,7 @@
       "id": "urgencia",
       "nome": "Pressa e ameaça",
       "peso": 2,
-      "termos": ["urgente", "urgencia", "agora mesmo", "o quanto antes", "hoje ainda", "ultimo dia", "ultimas horas", "so hoje", "imediatamente", "rapido", "conta sera bloqueada", "conta bloqueada", "sera bloqueado", "sera cancelado", "sera suspenso", "cpf sera", "nome sujo", "negativado", "evite o bloqueio", "regularize", "prazo final", "compra nao reconhecida", "compra suspeita"],
+      "termos": ["urgente", "urgencia", "agora mesmo", "o quanto antes", "hoje ainda", "ultimo dia", "ultimas horas", "so hoje", "imediatamente", "rapido", "conta sera bloqueada", "conta bloqueada", "sera bloqueado", "sera cancelado", "sera suspenso", "cpf sera", "nome sujo", "negativado", "evite o bloqueio", "regularize", "prazo final", "compra nao reconhecida", "compra suspeita", "ultimas unidades", "estoque limitado", "promocao relampago", "desconto so hoje", "corra"],
       "motivo": "A mensagem tem pressa ou ameaça. O golpista quer que você aja sem pensar.",
       "fazer": "Respire. Ninguém sério exige que você resolva tudo em minutos. Pare e pergunte a alguém de confiança."
     },
@@ -41,9 +41,17 @@
       "id": "premio",
       "nome": "Prêmio ou dinheiro fácil",
       "peso": 3,
-      "termos": ["voce ganhou", "foi sorteado", "foi sorteada", "parabens voce", "resgate seu premio", "resgatar premio", "premio", "valores a receber", "dinheiro esquecido", "voce tem direito", "indenizacao", "restituicao", "beneficio liberado", "saque liberado", "liberado para voce", "renda extra", "ganhe dinheiro", "lucro garantido", "brinde"],
+      "termos": ["voce ganhou", "foi sorteado", "foi sorteada", "parabens voce", "resgate seu premio", "resgatar premio", "premio", "valores a receber", "dinheiro esquecido", "voce tem direito", "indenizacao", "restituicao", "beneficio liberado", "saque liberado", "liberado para voce", "renda extra", "ganhe dinheiro", "lucro garantido", "brinde", "reais do governo", "dinheiro do governo", "governo esta pagando", "governo vai pagar", "governo liberou", "governo esta liberando", "governo esta dando", "auxilio liberado", "novo auxilio", "novo beneficio", "beneficio do governo", "bolsa familia liberado", "pis liberado", "fgts liberado", "saque do fgts", "saque extraordinario", "consulte se voce tem direito", "veja se voce tem direito", "receba ate", "ganhe ate", "reais na sua conta", "cai na sua conta", "dinheiro na conta"],
       "motivo": "A mensagem promete prêmio, benefício ou dinheiro fácil. Isso é isca comum de golpe.",
       "fazer": "Não clique e não pague nenhuma \"taxa\" para receber prêmio. Confira só no site oficial."
+    },
+    {
+      "id": "saude_milagre",
+      "nome": "Cura ou emagrecimento milagroso",
+      "peso": 3,
+      "termos": ["remedio milagroso", "milagroso", "milagrosa", "remedio que cura", "cura definitiva", "cura natural", "cura a diabetes", "cura o diabetes", "cura diabetes", "acaba com a diabetes", "acaba com o diabetes", "cura a pressao alta", "cura artrose", "cura o cancer", "cura a dor", "acaba com a dor", "formula secreta", "receita secreta", "medicos nao querem", "medicos odeiam", "farmacias nao querem", "a industria farmaceutica", "emagrecer rapido", "emagreca", "emagrece rapido", "perca ate", "elimine ate", "seca barriga", "secar a barriga", "sem dieta e sem academia", "rejuvenesce", "volta a enxergar"],
+      "motivo": "Promete cura ou emagrecimento rápido. Remédio de verdade não é vendido assim, e golpistas usam rosto de médico e de famoso para vender produto falso.",
+      "fazer": "Não compre remédio por anúncio ou link. Pergunte ao seu médico ou ao farmacêutico."
     },
     {
       "id": "falsa_empresa",
@@ -67,7 +75,10 @@
     { "sinais": ["troca_numero", "dinheiro"], "bonus": 3 },
     { "sinais": ["parente", "dinheiro"], "bonus": 2 },
     { "sinais": ["falsa_empresa", "dados"], "bonus": 2 },
-    { "sinais": ["premio", "link"], "bonus": 2 }
+    { "sinais": ["premio", "link"], "bonus": 2 },
+    { "sinais": ["premio", "dinheiro"], "bonus": 2 },
+    { "sinais": ["saude_milagre", "urgencia"], "bonus": 2 },
+    { "sinais": ["saude_milagre", "link"], "bonus": 2 }
   ],
 
   "links": {
@@ -109,6 +120,19 @@
       { "texto": "Diz que o governo ou um banco está liberando dinheiro, benefício ou indenização?", "peso": 3, "motivo": "Governo e bancos não anunciam dinheiro liberado em vídeo com link. Isso é golpe muito comum." },
       { "texto": "A boca, a voz ou o rosto parecem estranhos, robóticos ou fora de sincronia?", "peso": 2, "motivo": "Voz robótica ou boca fora do tempo pode ser vídeo feito por computador." }
     ],
+    "plataformas": [
+      { "nome": "Instagram", "dominios": ["instagram.com", "instagr.am"] },
+      { "nome": "TikTok", "dominios": ["tiktok.com"] },
+      { "nome": "YouTube", "dominios": ["youtube.com", "youtu.be"] },
+      { "nome": "Facebook", "dominios": ["facebook.com", "fb.watch", "fb.com"] },
+      { "nome": "Kwai", "dominios": ["kwai.com", "kw.ai"] },
+      { "nome": "X (Twitter)", "dominios": ["x.com", "twitter.com"] }
+    ],
+    "pesoLinkForaDaRede": 2,
+    "pesoLinkSuspeito": 4,
+    "motivoLinkForaDaRede": "O link não é de uma rede de vídeos conhecida (Instagram, TikTok, YouTube, Facebook, Kwai). Pode ser um site falso disfarçado de vídeo.",
+    "motivoLinkSuspeito": "O link não leva a um vídeo: é encurtado ou imita o nome de um banco ou órgão do governo. Isso é golpe comum.",
+    "avisoPlataforma": "O link é de um vídeo do {rede}. Isso não quer dizer que o vídeo é verdadeiro: qualquer pessoa pode postar lá.",
     "fazerPadrao": "Não clique no link do vídeo e não pague nada. Procure a notícia no site oficial ou pergunte a alguém de confiança.",
     "dica": "Não dá para ter certeza só olhando: hoje dá para imitar rosto e voz de qualquer pessoa. Por isso, desconfie do que o vídeo PEDE, e não de quem aparece. Famoso de verdade não vende remédio milagroso em anúncio. Notícia de dinheiro liberado você confere no site oficial (gov.br) ou no aplicativo do seu banco. Na dúvida, não compre e não clique."
   },

@@ -188,10 +188,73 @@ function ouvir(texto) {
 let videoIndice = 0;
 let videoRespostas = [];
 
+let videoTexto = ''; // link e legenda do vídeo (colados ou recebidos pelo Compartilhar)
+
 function iniciarVideo() {
   videoIndice = 0;
   videoRespostas = [];
+  if (videoTexto) { comecarPerguntasVideo(); return; }
+  document.getElementById('texto-video').value = '';
+  document.getElementById('video-etapa-link').hidden = false;
+  document.getElementById('video-etapa-perguntas').hidden = true;
+}
+
+function comecarPerguntasVideo() {
+  const aviso = document.getElementById('video-recebido');
+  const links = acharLinks(videoTexto);
+  if (links.length) {
+    const plat = plataformaDe(links[0]);
+    aviso.hidden = false;
+    aviso.textContent = plat
+      ? '✅ Recebemos o link do vídeo do ' + plat + '. Agora responda sobre o que aparece nele.'
+      : '⚠️ Recebemos o link, mas ele NÃO é de uma rede de vídeos conhecida. Responda as perguntas para ver o resultado.';
+  } else if (videoTexto) {
+    aviso.hidden = false;
+    aviso.textContent = '✅ Recebemos o texto do vídeo. Agora responda sobre o que aparece nele.';
+  } else {
+    aviso.hidden = true;
+  }
+  document.getElementById('video-etapa-link').hidden = true;
+  document.getElementById('video-etapa-perguntas').hidden = false;
   mostrarPerguntaVideo();
+}
+
+// Devolve o nome da rede (Instagram, TikTok...) ou null se o link não for de uma.
+function plataformaDe(link) {
+  const host = hostDe(link);
+  const p = (REGRAS.video.plataformas || []).find(pl => pl.dominios.some(d => host === d || host.endsWith('.' + d)));
+  return p ? p.nome : null;
+}
+
+// Olha o link e a legenda que vieram junto com o vídeo.
+function analisarTextoVideo(texto) {
+  const v = REGRAS.video;
+  const achados = []; // { peso, motivo, fazer, nome }
+  let plataforma = null;
+  if (!texto || !texto.trim()) return { pontos: 0, achados, plataforma };
+
+  const links = acharLinks(texto);
+  for (const l of links) {
+    const plat = plataformaDe(l);
+    if (plat) { plataforma = plataforma || plat; continue; }
+    const a = avaliarLink(l, REGRAS.links);
+    if (a.oficial) continue;
+    achados.push(a.suspeito
+      ? { peso: v.pesoLinkSuspeito, motivo: v.motivoLinkSuspeito, fazer: REGRAS.links.fazer, nome: 'Link estranho' }
+      : { peso: v.pesoLinkForaDaRede, motivo: v.motivoLinkForaDaRede, fazer: REGRAS.links.fazer, nome: 'Link estranho' });
+    break; // um aviso de link já basta
+  }
+
+  // Legenda / texto que veio junto (sem os links, que já foram vistos acima)
+  let pontos = achados.reduce((s, a) => s + a.peso, 0);
+  let legenda = texto;
+  for (const l of links) legenda = legenda.split(l).join(' ');
+  if (legenda.trim().length > 3) {
+    const r = analisarMensagem(legenda);
+    pontos += r.pontos;
+    r.motivos.forEach((m, i) => achados.push({ motivo: m, fazer: r.fazer[i], nome: r.nomes[i] }));
+  }
+  return { pontos, achados, plataforma };
 }
 
 function mostrarPerguntaVideo() {
@@ -204,17 +267,37 @@ function responderVideo(sim) {
   videoRespostas.push(sim);
   videoIndice++;
   if (videoIndice < REGRAS.video.perguntas.length) { mostrarPerguntaVideo(); return; }
-  const r = analisarVideo(videoRespostas);
-  mostrarResultado(r.nivel, r.motivos, [REGRAS.video.fazerPadrao], REGRAS.video.dica, ['Vídeo suspeito']);
+  const r = analisarVideo(videoRespostas, videoTexto);
+  // Para "Perguntar para [nome]": diz de onde é o vídeo, mas NUNCA manda o link do golpe adiante.
+  textoSuspeito = 'Vi um vídeo ' + (r.plataforma ? 'no ' + r.plataforma : 'na internet') + ' que parece golpe.';
+  videoTexto = '';
+  mostrarResultado(r.nivel, r.motivos, r.fazer, REGRAS.video.dica, r.nomes);
 }
 
-function analisarVideo(respostas) {
+// respostas: SIM/NÃO das perguntas. texto (opcional): link e legenda do vídeo.
+function analisarVideo(respostas, texto) {
   const v = REGRAS.video;
-  let pontos = 0;
-  const motivos = [];
+  const t = analisarTextoVideo(texto || '');
+  let pontos = t.pontos;
+  const motivos = t.achados.map(a => a.motivo);
+  const fazer = t.achados.map(a => a.fazer).filter(Boolean);
+  const nomes = t.achados.map(a => a.nome).filter(Boolean);
   v.perguntas.forEach((p, i) => { if (respostas[i]) { pontos += p.peso; motivos.push(p.motivo); } });
+  fazer.unshift(v.fazerPadrao);
+  if (!nomes.length) nomes.push('Vídeo suspeito');
   const nivel = pontos >= v.limites.golpe ? 'golpe' : pontos >= v.limites.suspeito ? 'suspeito' : 'normal';
-  return { nivel, pontos, motivos };
+  if (t.plataforma) motivos.push(v.avisoPlataforma.replace('{rede}', t.plataforma));
+  return { nivel, pontos, motivos, fazer: [...new Set(fazer)], nomes: [...new Set(nomes)], plataforma: t.plataforma };
+}
+
+// Junta o que o celular mandou pelo botão Compartilhar (título, texto, link).
+function lerCompartilhado() {
+  const q = new URLSearchParams(location.search);
+  if (!['title', 'text', 'url'].some(k => q.has(k))) return '';
+  const partes = [q.get('title'), q.get('text'), q.get('url')].map(s => (s || '').trim()).filter(Boolean);
+  // Tira os dados da barra de endereço: se recarregar, não repete, e o link não fica salvo no histórico.
+  history.replaceState(null, '', location.pathname);
+  return [...new Set(partes)].join('\n');
 }
 
 // ---------- golpes da semana ----------
@@ -543,6 +626,13 @@ function ligarBotoes() {
   });
   document.getElementById('btn-sim').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(true); });
   document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(false); });
+  document.getElementById('btn-video-continuar').addEventListener('click', () => {
+    const texto = document.getElementById('texto-video').value;
+    if (!texto.trim()) { alert('Cole o link do vídeo na caixa, ou toque em "Não tenho o link".'); return; }
+    videoTexto = texto;
+    comecarPerguntasVideo();
+  });
+  document.getElementById('btn-video-sem-link').addEventListener('click', () => { videoTexto = ''; comecarPerguntasVideo(); });
   document.getElementById('btn-ouvir').addEventListener('click', () => ouvir());
   document.getElementById('btn-ouvir-pergunta').addEventListener('click', () => ouvir(document.getElementById('video-pergunta').textContent));
   document.getElementById('foto-print').addEventListener('change', aoEscolherFoto);
@@ -573,6 +663,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     REGRAS = await carregarRegras();
     montarSemana();
+    // Veio pelo botão Compartilhar de outro app (Instagram, TikTok, WhatsApp...)?
+    const compartilhado = lerCompartilhado();
+    if (compartilhado) { videoTexto = compartilhado; ultimaVerificacao = 'tela-video'; mostrarTela('tela-video'); }
   } catch (e) {
     console.error(e);
     document.getElementById('erro-regras').hidden = false;

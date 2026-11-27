@@ -66,12 +66,21 @@
     <!-- VÍDEO -->
     <section id="tela-video" class="tela" hidden>
       <h2>Vi um vídeo suspeito</h2>
-      <p class="progresso" id="video-progresso"></p>
-      <p class="pergunta" id="video-pergunta"></p>
-      <button class="btn ouvir" id="btn-ouvir-pergunta">🔊 Ouvir a pergunta</button>
-      <div class="sim-nao">
-        <button class="btn grande sim" id="btn-sim">SIM</button>
-        <button class="btn grande nao" id="btn-nao">NÃO</button>
+      <div id="video-etapa-link">
+        <label for="texto-video" class="rotulo">Cole aqui o link do vídeo (no vídeo, toque em <strong>Compartilhar</strong> e depois em <strong>Copiar link</strong>):</label>
+        <textarea id="texto-video" rows="3" placeholder="Toque aqui e escolha &quot;Colar&quot;"></textarea>
+        <button class="btn grande verde" id="btn-video-continuar">➡️ Continuar</button>
+        <button class="btn secundario" id="btn-video-sem-link">Não tenho o link, ir para as perguntas</button>
+      </div>
+      <div id="video-etapa-perguntas" hidden>
+        <p id="video-recebido" class="aviso" hidden></p>
+        <p class="progresso" id="video-progresso"></p>
+        <p class="pergunta" id="video-pergunta"></p>
+        <button class="btn ouvir" id="btn-ouvir-pergunta">🔊 Ouvir a pergunta</button>
+        <div class="sim-nao">
+          <button class="btn grande sim" id="btn-sim">SIM</button>
+          <button class="btn grande nao" id="btn-nao">NÃO</button>
+        </div>
       </div>
       <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
     </section>

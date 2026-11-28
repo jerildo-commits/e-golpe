@@ -105,8 +105,8 @@
       "fazerPadrao": "Antes de fazer qualquer coisa, confirme com a pessoa ou empresa por telefone."
     },
     "normal": {
-      "titulo": "PARECE NORMAL",
-      "resumo": "Não encontramos sinais de golpe.",
+      "titulo": "SEM SINAIS DE GOLPE",
+      "resumo": "Não achamos sinais de golpe, mas o app pode errar. Na dúvida, pergunte a alguém.",
       "fazerPadrao": "Mesmo assim: nunca passe senha ou código do SMS, e desconfie se pedirem dinheiro depois."
     }
   },

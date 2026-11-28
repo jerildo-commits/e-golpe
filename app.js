@@ -4,7 +4,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 10;
+const VERSAO_APP = 11;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -175,7 +175,7 @@ function escolherVoz() {
 if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
 
 function ouvir(texto) {
-  if (!('speechSynthesis' in window)) { alert('Seu aparelho não tem leitura em voz.'); return; }
+  if (!('speechSynthesis' in window)) return; // sem leitura em voz, os botões 🔊 ficam escondidos
   speechSynthesis.cancel();
   const fala = new SpeechSynthesisUtterance(typeof texto === 'string' ? texto : textoParaOuvir);
   fala.lang = 'pt-BR';
@@ -263,6 +263,14 @@ function mostrarPerguntaVideo() {
   const perguntas = REGRAS.video.perguntas;
   document.getElementById('video-progresso').textContent = 'Pergunta ' + (videoIndice + 1) + ' de ' + perguntas.length;
   document.getElementById('video-pergunta').textContent = perguntas[videoIndice].texto;
+  document.getElementById('btn-video-anterior').hidden = videoIndice === 0;
+}
+
+function voltarPerguntaVideo() {
+  if (videoIndice === 0) return;
+  videoIndice--;
+  videoRespostas.pop();
+  mostrarPerguntaVideo();
 }
 
 function responderVideo(sim) {
@@ -271,7 +279,7 @@ function responderVideo(sim) {
   if (videoIndice < REGRAS.video.perguntas.length) { mostrarPerguntaVideo(); return; }
   const r = analisarVideo(videoRespostas, videoTexto);
   // Para "Perguntar para [nome]": diz de onde é o vídeo, mas NUNCA manda o link do golpe adiante.
-  textoSuspeito = 'Vi um vídeo ' + (r.plataforma ? 'no ' + r.plataforma : 'na internet') + ' que parece golpe.';
+  textoSuspeito = 'Vi um vídeo ' + (r.plataforma ? 'no ' + r.plataforma : 'na internet') + '.';
   videoTexto = '';
   mostrarResultado(r.nivel, r.motivos, r.fazer, REGRAS.video.dica, r.nomes);
 }
@@ -398,7 +406,7 @@ function linkWhats(contato) {
 function montarBotoesContatos(nivel) {
   const box = document.getElementById('res-contatos');
   box.innerHTML = '';
-  if (nivel === 'normal') { box.hidden = true; return; }
+  // Aparece também no 🟢: o app pode errar, e perguntar para alguém é sempre a melhor defesa.
   box.hidden = false;
   const contatos = lerContatos();
   if (!contatos.length) {
@@ -412,7 +420,8 @@ function montarBotoesContatos(nivel) {
     box.appendChild(div);
     return;
   }
-  const h = document.createElement('h3'); h.textContent = 'Pergunte antes de fazer qualquer coisa:';
+  const h = document.createElement('h3');
+  h.textContent = nivel === 'normal' ? 'Ainda ficou na dúvida? Pergunte:' : 'Pergunte antes de fazer qualquer coisa:';
   box.appendChild(h);
   for (const c of contatos) {
     const a = document.createElement('a');
@@ -602,7 +611,11 @@ function ligarFala() {
     };
     rec.onerror = e => { status.hidden = false; status.textContent = e.error === 'not-allowed'
       ? 'Precisa permitir o microfone para falar a mensagem.' : 'Não entendi. Toque e tente de novo.'; };
-    rec.onend = () => { rec = null; btn.textContent = '🎤 Falar a mensagem'; };
+    rec.onend = () => {
+      rec = null; btn.textContent = '🎤 Falar a mensagem';
+      // Só some o "estou ouvindo"; se deu erro, a mensagem de erro fica na tela.
+      if (status.textContent === 'Pode falar… estou ouvindo.') status.hidden = true;
+    };
     status.hidden = false; status.textContent = 'Pode falar… estou ouvindo.';
     btn.textContent = '⏹ Parar';
     rec.start();
@@ -680,11 +693,55 @@ function ligarAtualizacao() {
   });
 }
 
+// Mostra (ou esconde, com msg vazia) o aviso em vermelho logo acima do botão, no lugar do alert().
+function erroCampo(idCaixa, msg) {
+  const el = document.getElementById('erro-' + idCaixa);
+  el.textContent = msg || ''; el.hidden = !msg;
+  if (msg) document.getElementById(idCaixa).focus();
+}
+
+// Botão "📋 Colar": colar segurando o dedo é o passo que mais trava quem tem pouca prática.
+async function colarNaCaixa(idCaixa) {
+  const caixa = document.getElementById(idCaixa);
+  const aviso = document.getElementById('colar-aviso-' + idCaixa);
+  aviso.hidden = true;
+  try {
+    const texto = navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : null;
+    if (texto === null) throw new Error('sem suporte');
+    if (!texto.trim()) {
+      aviso.textContent = 'Não há nada copiado. Volte na mensagem, segure o dedo em cima dela e toque em "Copiar".';
+      aviso.hidden = false; return;
+    }
+    caixa.value = texto;
+    erroCampo(idCaixa, '');
+  } catch (e) {
+    aviso.textContent = 'Este celular não deixou colar pelo botão. Segure o dedo dentro da caixa abaixo e toque em "Colar".';
+    aviso.hidden = false;
+    caixa.focus();
+  }
+}
+
 function ligarBotoes() {
   document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => mostrarTela(b.dataset.ir)));
+  document.querySelectorAll('[data-colar]').forEach(b => b.addEventListener('click', () => colarNaCaixa(b.dataset.colar)));
+  document.querySelectorAll('[data-limpar]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.limpar;
+    document.getElementById(id).value = '';
+    document.getElementById('colar-aviso-' + id).hidden = true;
+    erroCampo(id, '');
+    document.getElementById(id).focus();
+  }));
+  // Ao digitar ou colar na caixa, o aviso vermelho some.
+  ['texto-msg', 'texto-video', 'texto-print'].forEach(id =>
+    document.getElementById(id).addEventListener('input', () => erroCampo(id, '')));
+  if (!('speechSynthesis' in window)) {
+    document.getElementById('btn-ouvir').hidden = true;
+    document.getElementById('btn-ouvir-pergunta').hidden = true;
+  }
+  document.getElementById('btn-video-anterior').addEventListener('click', voltarPerguntaVideo);
   document.getElementById('btn-verificar').addEventListener('click', () => {
     const texto = document.getElementById('texto-msg').value;
-    if (!texto.trim()) { alert('Cole a mensagem na caixa antes de verificar.'); return; }
+    if (!texto.trim()) { erroCampo('texto-msg', 'A caixa está vazia. Toque em "📋 Colar"' + (document.getElementById('btn-falar').hidden ? '.' : ' ou fale a mensagem.')); return; }
     ultimaVerificacao = 'tela-mensagem';
     textoSuspeito = texto;
     const r = analisarMensagem(texto);
@@ -694,7 +751,7 @@ function ligarBotoes() {
   document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(false); });
   document.getElementById('btn-video-continuar').addEventListener('click', () => {
     const texto = document.getElementById('texto-video').value;
-    if (!texto.trim()) { alert('Cole o link do vídeo na caixa, ou toque em "Não tenho o link".'); return; }
+    if (!texto.trim()) { erroCampo('texto-video', 'A caixa está vazia. Toque em "📋 Colar" ou em "Não tenho o link".'); return; }
     videoTexto = texto;
     comecarPerguntasVideo();
   });
@@ -705,7 +762,7 @@ function ligarBotoes() {
   document.getElementById('foto-camera').addEventListener('change', aoEscolherFoto);
   document.getElementById('btn-verificar-print').addEventListener('click', () => {
     const texto = document.getElementById('texto-print').value;
-    if (!texto.trim()) { alert('A caixa está vazia. Escolha outro print ou escreva a mensagem.'); return; }
+    if (!texto.trim()) { erroCampo('texto-print', 'A caixa está vazia. Escolha outro print ou escreva a mensagem.'); return; }
     ultimaVerificacao = 'tela-print';
     textoSuspeito = texto;
     const r = analisarMensagem(texto);

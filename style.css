@@ -22,7 +22,8 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-html { font-size: 21px; }
+/* 131% = 21px no padrão, mas cresce junto se a pessoa aumentou a letra no celular */
+html { font-size: 131.25%; }
 
 body {
   margin: 0;
@@ -260,3 +261,30 @@ a.btn { text-decoration: none; }
 .faixa-atualizar[hidden] { display: none; }
 .faixa-atualizar:focus-visible { outline: 5px solid #ff9800; outline-offset: 3px; }
 .rodape a { color: var(--azul-2); font-weight: 700; }
+
+/* ---------- correções de UX (v11) ---------- */
+/* SIM e NÃO com a mesma cor: a cor não pode sugerir qual é a resposta "certa" */
+.btn.sim, .btn.nao {
+  background: linear-gradient(135deg, var(--azul) 0%, var(--azul-2) 100%);
+  box-shadow: 0 4px 12px rgba(11, 61, 145, 0.25);
+}
+/* Título do resultado agora é h2 (para o foco e o leitor de tela), mas mantém a cor do nível */
+.resultado .res-titulo { color: inherit; margin: 4px 0; line-height: 1.15; }
+/* Colar e apagar */
+.colar-limpar { display: flex; gap: 12px; }
+.colar-limpar .btn { justify-content: center; min-height: 64px; font-size: 1.05rem; }
+.btn.colar { flex: 3; }
+.btn.limpar { flex: 2; white-space: nowrap; padding: 0 12px; background: #fff; color: var(--texto); border: 2px solid var(--borda); box-shadow: none; }
+.aviso-campo { background: var(--amarelo-fundo); color: #5c4400; font-weight: 700; border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
+.erro[role="alert"] { background: var(--vermelho-fundo); border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
+.erro[hidden], .aviso-campo[hidden] { display: none; }
+/* Faixa de atualização: verde mais escuro para o texto branco ler melhor */
+.faixa-atualizar { background: var(--verde); border-color: #075c2b; }
+/* Mandar o app: agora no rodapé, em todas as telas */
+.rodape .btn.compartilhar { margin: 0 0 16px; background: var(--cartao); }
+/* Menos movimento para quem pediu isso no celular */
+@media (prefers-reduced-motion: reduce) {
+  .tela { animation: none; }
+  .btn { transition: none; }
+  .btn:active { transform: none; }
+}

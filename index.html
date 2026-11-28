@@ -23,32 +23,37 @@
     <section id="tela-inicio" class="tela">
       <p class="pergunta">O que aconteceu?</p>
       <button class="btn grande" data-ir="tela-mensagem">💬 Recebi uma mensagem estranha</button>
-      <button class="btn grande" data-ir="tela-print">📷 Mandar print</button>
+      <button class="btn grande" data-ir="tela-print">📷 Tenho um print da mensagem</button>
       <button class="btn grande" data-ir="tela-video">🎬 Vi um vídeo suspeito</button>
       <button class="btn secundario" data-ir="tela-semana">📢 Golpes da semana</button>
       <button class="btn secundario" data-ir="tela-contatos">👨‍👩‍👧 Pessoas de confiança</button>
-      <button class="btn secundario compartilhar" id="btn-mandar-app">📤 Mandar este app para alguém</button>
     </section>
 
     <!-- MENSAGEM -->
     <section id="tela-mensagem" class="tela" hidden>
       <h2>Recebi uma mensagem estranha</h2>
       <label for="texto-msg" class="rotulo">Cole aqui a mensagem que você recebeu:</label>
+      <div class="colar-limpar">
+        <button class="btn colar" data-colar="texto-msg">📋 Colar</button>
+        <button class="btn limpar" data-limpar="texto-msg">🗑️ Apagar</button>
+      </div>
+      <p class="aviso-campo" id="colar-aviso-texto-msg" role="status" hidden></p>
       <textarea id="texto-msg" rows="7" placeholder="Toque aqui e escolha &quot;Colar&quot;"></textarea>
       <button class="btn grande" id="btn-falar" hidden>🎤 Falar a mensagem</button>
-      <p id="falar-status" class="rotulo" hidden></p>
+      <p id="falar-status" class="rotulo" role="status" hidden></p>
+      <p class="erro" id="erro-texto-msg" role="alert" hidden></p>
       <button class="btn grande verde" id="btn-verificar">✅ Verificar</button>
       <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
     </section>
 
     <!-- PRINT (etapa 2: lê o texto da foto no próprio aparelho) -->
     <section id="tela-print" class="tela" hidden>
-      <h2>Mandar print</h2>
-      <p class="rotulo">Escolha a foto da tela (print) da mensagem, ou tire uma foto dela:</p>
-      <label class="btn grande" for="foto-camera">📸 Tirar foto agora</label>
-      <input type="file" id="foto-camera" accept="image/*" capture="environment" hidden>
+      <h2>Tenho um print da mensagem</h2>
+      <p class="rotulo">Escolha o print (foto da tela) da mensagem. O app lê aqui no seu celular e não envia para ninguém.</p>
       <label class="btn grande" for="foto-print">🖼️ Escolher da galeria</label>
       <input type="file" id="foto-print" accept="image/*" hidden>
+      <label class="btn grande" for="foto-camera">📸 Tirar foto de outra tela</label>
+      <input type="file" id="foto-camera" accept="image/*" capture="environment" hidden>
       <img id="print-miniatura" class="miniatura" alt="Print escolhido" hidden>
       <div id="print-lendo" class="aviso" hidden>
         <p><strong>Lendo a mensagem…</strong></p>
@@ -59,6 +64,7 @@
       <div id="print-texto-box" hidden>
         <label for="texto-print" class="rotulo">Confira se o texto está certo:</label>
         <textarea id="texto-print" rows="7"></textarea>
+        <p class="erro" id="erro-texto-print" role="alert" hidden></p>
         <button class="btn grande verde" id="btn-verificar-print">✅ Verificar</button>
       </div>
       <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
@@ -69,19 +75,26 @@
       <h2>Vi um vídeo suspeito</h2>
       <div id="video-etapa-link">
         <label for="texto-video" class="rotulo">Cole aqui o link do vídeo (no vídeo, toque em <strong>Compartilhar</strong> e depois em <strong>Copiar link</strong>):</label>
+        <div class="colar-limpar">
+          <button class="btn colar" data-colar="texto-video">📋 Colar</button>
+          <button class="btn limpar" data-limpar="texto-video">🗑️ Apagar</button>
+        </div>
+        <p class="aviso-campo" id="colar-aviso-texto-video" role="status" hidden></p>
         <textarea id="texto-video" rows="3" placeholder="Toque aqui e escolha &quot;Colar&quot;"></textarea>
+        <p class="erro" id="erro-texto-video" role="alert" hidden></p>
         <button class="btn grande verde" id="btn-video-continuar">➡️ Continuar</button>
         <button class="btn secundario" id="btn-video-sem-link">Não tenho o link, ir para as perguntas</button>
       </div>
       <div id="video-etapa-perguntas" hidden>
         <p id="video-recebido" class="aviso" hidden></p>
         <p class="progresso" id="video-progresso"></p>
-        <p class="pergunta" id="video-pergunta"></p>
+        <p class="pergunta" id="video-pergunta" aria-live="polite"></p>
         <button class="btn ouvir" id="btn-ouvir-pergunta">🔊 Ouvir a pergunta</button>
         <div class="sim-nao">
           <button class="btn grande sim" id="btn-sim">SIM</button>
           <button class="btn grande nao" id="btn-nao">NÃO</button>
         </div>
+        <button class="btn secundario" id="btn-video-anterior" hidden>⬅ Voltar uma pergunta</button>
       </div>
       <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
     </section>
@@ -90,16 +103,16 @@
     <section id="tela-resultado" class="tela" hidden>
       <div id="resultado-caixa" class="resultado">
         <p class="res-icone" id="res-icone"></p>
-        <p class="res-titulo" id="res-titulo"></p>
+        <h2 class="res-titulo" id="res-titulo"></h2>
         <p class="res-resumo" id="res-resumo"></p>
       </div>
       <button class="btn grande ouvir" id="btn-ouvir">🔊 Ouvir o resultado</button>
-      <h3>Por quê?</h3>
-      <ul id="res-motivos" class="lista"></ul>
       <h3>O que fazer:</h3>
       <ul id="res-fazer" class="lista fazer"></ul>
-      <div id="res-dica" class="dica" hidden></div>
       <div id="res-contatos" hidden></div>
+      <h3>Por quê?</h3>
+      <ul id="res-motivos" class="lista"></ul>
+      <div id="res-dica" class="dica" hidden></div>
       <div id="res-alerta" class="alerta-box" hidden>
         <h3>Avise sua família:</h3>
         <p class="rotulo">Cria uma imagem de alerta para mandar no grupo. A sua mensagem não vai junto.</p>
@@ -133,6 +146,7 @@
   </main>
 
   <footer class="rodape">
+    <button class="btn secundario compartilhar" id="btn-mandar-app">📤 Mandar este app para alguém</button>
     <p>Este app ajuda, mas não substitui o bom senso. Na dúvida, <strong>não mande dinheiro</strong> e fale com alguém de confiança.</p>
     <p>Este app não guarda nem envia o que você verifica: tudo fica no seu celular.</p>
     <div class="versao">

@@ -1,5 +1,6 @@
 // Service worker do app. Ao mudar html/css/js, suba a VERSAO para os celulares baixarem o novo.
-const VERSAO = 'v9';
+// Ao mudar aqui, mude também VERSAO_APP no app.js (mesmo número).
+const VERSAO = 'v10';
 const CACHE_APP = 'golpe-app-' + VERSAO;
 const CACHE_EXTRA = 'golpe-extra'; // Tesseract e dados de idioma (não precisa limpar a cada versão)
 
@@ -42,7 +43,10 @@ self.addEventListener('fetch', e => {
           if (resp.ok) { const copia = resp.clone(); caches.open(CACHE_APP).then(c => c.put('golpes.json', copia)); }
           return resp;
         })
-        .catch(() => caches.match('golpes.json'))
+        // Sem internet: usa a cópia guardada e avisa o app (cabeçalho X-Golpe-Offline).
+        .catch(() => caches.match('golpes.json').then(r => r && r.text().then(t => new Response(t, {
+          status: 200, headers: { 'Content-Type': 'application/json', 'X-Golpe-Offline': '1' }
+        }))))
     );
     return;
   }

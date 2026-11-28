@@ -3,6 +3,8 @@
 
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
+// Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
+const VERSAO_APP = 10;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -608,10 +610,74 @@ function ligarFala() {
 }
 
 // ---------- início ----------
+let regrasOffline = false;
+
 async function carregarRegras() {
   const resp = await fetch(URL_REGRAS, { cache: 'no-cache' });
   if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  regrasOffline = resp.headers.get('X-Golpe-Offline') === '1';
   return resp.json();
+}
+
+// ---------- versão e atualização ----------
+function mostrarVersao() {
+  const el = document.getElementById('versao-info');
+  const data = REGRAS ? formatarData(REGRAS.versao) : '';
+  if (regrasOffline) {
+    el.className = 'offline';
+    el.textContent = '⚠️ Sem internet: usando a lista de golpes de ' + (data || 'antes') + ' · Versão ' + VERSAO_APP;
+  } else {
+    el.className = '';
+    el.textContent = 'Versão ' + VERSAO_APP + (data ? ' · Lista de golpes de ' + data : '');
+  }
+}
+
+function mostrarFaixaAtualizar() {
+  const faixa = document.getElementById('faixa-atualizar');
+  faixa.hidden = false;
+  document.getElementById('versao-status').hidden = true;
+}
+
+async function verificarAtualizacao() {
+  const status = document.getElementById('versao-status');
+  const btn = document.getElementById('btn-checar-versao');
+  const dizer = t => { status.hidden = false; status.textContent = t; };
+  if (!navigator.onLine) { dizer('Sem internet agora. Conecte no Wi-Fi ou nos dados e toque de novo.'); return; }
+  btn.disabled = true;
+  dizer('Verificando…');
+  try {
+    // Lista de golpes: baixa de novo e atualiza a data
+    try { REGRAS = await carregarRegras(); montarSemana(); mostrarVersao(); } catch (e) { console.warn(e); }
+    const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
+    if (reg) {
+      await reg.update();
+      if (reg.installing || reg.waiting) { dizer('Baixando a versão nova… aguarde um instante.'); return; }
+      // A versão nova pode terminar de instalar logo depois: espera um pouco antes de dizer "atualizado".
+      await new Promise(r => setTimeout(r, 1500));
+      if (!document.getElementById('faixa-atualizar').hidden) { status.hidden = true; return; }
+    }
+    if (regrasOffline) dizer('Não consegui falar com o servidor. Tente de novo mais tarde.');
+    else dizer('✅ Seu app está atualizado (versão ' + VERSAO_APP + ').');
+  } catch (e) {
+    console.warn(e);
+    dizer('Não consegui verificar agora. Tente de novo mais tarde.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function ligarAtualizacao() {
+  document.getElementById('btn-checar-versao').addEventListener('click', verificarAtualizacao);
+  // Recarrega a página: a versão nova já está guardada no celular.
+  document.getElementById('faixa-atualizar').addEventListener('click', () => location.reload());
+  if (!('serviceWorker' in navigator)) return;
+  // Só avisa se já havia uma versão rodando (na 1ª instalação não há o que atualizar).
+  const tinhaVersao = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinhaVersao) mostrarFaixaAtualizar(); });
+  // App deixado aberto: ao voltar para ele, procura versão nova.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  });
 }
 
 function ligarBotoes() {
@@ -660,9 +726,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.title = NOME_APP;
   document.querySelectorAll('.nome-app').forEach(el => { el.textContent = NOME_APP; });
   ligarBotoes();
+  ligarAtualizacao();
+  mostrarVersao();
   try {
     REGRAS = await carregarRegras();
     montarSemana();
+    mostrarVersao();
     // Veio pelo botão Compartilhar de outro app (Instagram, TikTok, WhatsApp...)?
     const compartilhado = lerCompartilhado();
     if (compartilhado) { videoTexto = compartilhado; ultimaVerificacao = 'tela-video'; mostrarTela('tela-video'); }

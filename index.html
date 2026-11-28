@@ -16,6 +16,7 @@
     <h1 class="nome-app">É Golpe?</h1>
     <p class="sub">Confira antes de cair num golpe</p>
   </header>
+  <button id="faixa-atualizar" class="faixa-atualizar" hidden>🔄 O app tem novidades. Toque aqui para atualizar.</button>
 
   <main>
     <!-- TELA INICIAL -->
@@ -134,6 +135,11 @@
   <footer class="rodape">
     <p>Este app ajuda, mas não substitui o bom senso. Na dúvida, <strong>não mande dinheiro</strong> e fale com alguém de confiança.</p>
     <p>Este app não guarda nem envia o que você verifica: tudo fica no seu celular.</p>
+    <div class="versao">
+      <p id="versao-info"></p>
+      <button class="btn-link" id="btn-checar-versao">🔎 Verificar se está atualizado</button>
+      <p id="versao-status" role="status" hidden></p>
+    </div>
     <p class="autor">Feito pelo Jerildo · <a id="link-ig" href="https://www.instagram.com/jerildooficial/" target="_blank" rel="noopener">dicas contra golpes no Instagram @jerildooficial</a></p>
   </footer>
 

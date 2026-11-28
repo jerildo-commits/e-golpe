@@ -236,4 +236,27 @@ a.btn { text-decoration: none; }
 .btn.alerta { justify-content: center; background: linear-gradient(135deg, #e0213f 0%, #b3001e 100%); }
 .alerta-previa { display: block; width: 100%; max-width: 360px; margin: 14px auto 0; border-radius: 14px; box-shadow: var(--sombra); }
 .rodape .autor { margin-top: 10px; }
+
+/* ---------- versão e atualização ---------- */
+.rodape .versao { margin: 14px 0 6px; padding: 10px 12px; background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px; }
+.rodape .versao p { margin: 4px 0; }
+#versao-info { font-weight: 700; color: var(--texto); }
+#versao-info.offline { color: var(--amarelo); }
+.btn-link {
+  font: inherit; font-size: 1rem; font-weight: 700;
+  color: var(--azul-2); background: none; border: none;
+  padding: 10px 8px; min-height: 48px; cursor: pointer; text-decoration: underline;
+}
+.btn-link:focus-visible { outline: 5px solid #ff9800; outline-offset: 3px; }
+.faixa-atualizar {
+  /* margem de baixo maior porque o "main" sobe 28px por cima do topo */
+  display: block; position: relative; z-index: 2;
+  width: calc(100% - 32px); max-width: 620px; margin: 12px auto 40px;
+  padding: 18px 16px; min-height: 64px;
+  font: inherit; font-size: 1.2rem; font-weight: 800; color: #fff;
+  background: var(--verde-2); border: 3px solid var(--verde); border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(10, 122, 58, 0.3); cursor: pointer;
+}
+.faixa-atualizar[hidden] { display: none; }
+.faixa-atualizar:focus-visible { outline: 5px solid #ff9800; outline-offset: 3px; }
 .rodape a { color: var(--azul-2); font-weight: 700; }

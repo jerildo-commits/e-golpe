@@ -404,3 +404,24 @@ progress { width: 100%; height: 22px; accent-color: var(--acao); }
   .ladrilho.semana .selo-novo { animation: pulsar 1.6s ease-in-out infinite; }
   @keyframes pulsar { 50% { transform: scale(1.12); } }
 }
+
+/* ---------- v12: início cabe numa tela de celular (375x812) sem rolar, só o rodapé fica abaixo ---------- */
+.topo { padding: 12px 16px 36px; border-radius: 0 0 26px 26px; }
+.topo h1 { font-size: 1.4rem; gap: 8px; }
+.topo h1::before { width: 34px; height: 34px; border-radius: 9px; }
+.topo .sub { margin-top: 2px; font-size: 0.85rem; }
+body:not([data-tela="tela-inicio"]) .topo h1 { margin-top: 50px; }
+
+#tela-inicio { padding: 14px 14px 4px; }
+#tela-inicio .pergunta { font-size: 1.1rem; margin: 0 0 10px; }
+.bento { gap: 8px; margin-bottom: 10px; }
+.ladrilho { min-height: 108px; padding: 12px; gap: 6px; }
+.lad-icone { font-size: 1.7rem; }
+.ladrilho.principal { min-height: 118px; font-size: 1.2rem; }
+.lad-acao { padding: 6px 14px; }
+.ladrilho.semana { min-height: 80px; padding: 10px 12px; }
+/* Pessoas de confiança e Mandar o app: ícone ao lado do texto, mais baixos */
+.ladrilho.neutro { flex-direction: row; align-items: center; min-height: 0; padding: 10px 12px; font-size: 0.95rem; }
+.ladrilho.neutro .lad-icone { font-size: 1.5rem; }
+/* o cartão branco fica por cima da barra azul (antes a barra cobria o "O que aconteceu?") */
+main { position: relative; }

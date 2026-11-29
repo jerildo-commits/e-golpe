@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b3d91">
+  <meta name="theme-color" content="#0B3D91" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14171F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>É Golpe?</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +13,7 @@
   <link rel="apple-touch-icon" href="icone-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
-<body>
+<body data-tela="tela-inicio">
   <header class="topo">
     <button id="btn-topo-inicio" class="topo-inicio" data-ir="tela-inicio" hidden>🏠 Início</button>
     <h1 class="nome-app">É Golpe?</h1>
@@ -22,14 +24,40 @@
   <main>
     <!-- TELA INICIAL -->
     <section id="tela-inicio" class="tela">
-      <!-- Golpe da semana em destaque (preenchido pelo app.js) -->
-      <div id="destaque-semana" class="destaque" hidden></div>
-
       <p class="pergunta">O que aconteceu com você?</p>
-      <button class="btn grande" data-ir="tela-mensagem">💬 Recebi uma mensagem estranha</button>
-      <button class="btn grande" data-ir="tela-print">📷 Tenho uma foto da tela da mensagem</button>
-      <button class="btn grande" data-ir="tela-video">🎬 Vi um vídeo suspeito</button>
-      <button class="btn secundario" data-ir="tela-contatos">👨‍👩‍👧 Pessoas de confiança</button>
+      <!-- Grade bento: o tamanho mostra o que é mais usado. Com letra grande, vira uma coluna só (style.css). -->
+      <div class="bento">
+        <button class="ladrilho principal" data-ir="tela-mensagem">
+          <span class="lad-icone" aria-hidden="true">💬</span>
+          <span class="lad-texto">Recebi uma mensagem estranha</span>
+          <span class="lad-acao" aria-hidden="true">Verificar ›</span>
+        </button>
+        <button class="ladrilho" data-ir="tela-print">
+          <span class="lad-icone" aria-hidden="true">📷</span>
+          <span class="lad-texto">Tenho a foto da tela</span>
+        </button>
+        <button class="ladrilho" data-ir="tela-video">
+          <span class="lad-icone" aria-hidden="true">🎬</span>
+          <span class="lad-texto">Vi um vídeo suspeito</span>
+        </button>
+        <!-- Golpes da semana: o nome do mais novo e o selo NOVO são preenchidos pelo app.js -->
+        <button class="ladrilho semana" data-ir="tela-semana">
+          <span class="lad-icone" aria-hidden="true">🔥</span>
+          <span class="semana-textos">
+            <span class="semana-titulo">Golpes da semana <span id="semana-selo" class="selo-novo" hidden>NOVO</span></span>
+            <span id="semana-ultimo" class="semana-ultimo"></span>
+          </span>
+          <span class="lad-seta" aria-hidden="true">›</span>
+        </button>
+        <button class="ladrilho neutro" data-ir="tela-contatos">
+          <span class="lad-icone" aria-hidden="true">👨‍👩‍👧</span>
+          <span class="lad-texto">Pessoas de confiança</span>
+        </button>
+        <button class="ladrilho neutro" id="btn-mandar-app-inicio">
+          <span class="lad-icone" aria-hidden="true">📤</span>
+          <span class="lad-texto">Mandar o app para alguém</span>
+        </button>
+      </div>
     </section>
 
     <!-- MENSAGEM -->

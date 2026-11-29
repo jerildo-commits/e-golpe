@@ -1,23 +1,86 @@
-/* É Golpe? — visual moderno, mas pensado para idosos: letra grande, alto contraste, botões enormes */
+/* É Golpe? — v12. Paleta 2026: fundo branco quente, cores chapadas, cada cor com um só significado.
+   Azul = ação · Vermelho = alerta/golpe · Verde = sem sinais · Amarelo = NOVO/suspeito · o resto é neutro.
+   Contrastes medidos (texto/fundo): texto 15,4:1 · branco no azul 6,7:1 · branco no vermelho 6,6:1. */
 :root {
-  --fundo: #f2f5fb;
-  --cartao: #ffffff;
-  --texto: #14213d;
-  --texto-suave: #4a5672;
-  --azul: #0b3d91;
-  --azul-2: #1a5fd0;
-  --azul-claro: #e6eefc;
-  --verde: #0a7a3a;
-  --verde-2: #12a150;
-  --verde-fundo: #e3f6ea;
-  --amarelo: #7a5a00;
-  --amarelo-fundo: #fff4c7;
-  --vermelho: #b3001e;
-  --vermelho-2: #e0213f;
-  --vermelho-fundo: #fde6ea;
-  --borda: #d6deec;
-  --sombra: 0 4px 14px rgba(11, 61, 145, 0.10), 0 1px 3px rgba(11, 61, 145, 0.08);
+  color-scheme: light;
+  --fundo: #FAF7F2;          /* branco quente, cansa menos que o azulado */
+  --cartao: #FFFFFF;
+  --cartao-2: #F3EFE7;       /* caixas dentro de cartões */
+  --texto: #1B1F2A;
+  --texto-suave: #4B5163;
+  --borda: #D9D4CA;
+
+  --topo: #0B3D91;           /* azul profundo do topo */
+  --topo-texto: #FFFFFF;
+  --topo-sub: #D6E2FF;
+
+  --acao: #1D4ED8;           /* botão principal e ícones */
+  --acao-texto: #FFFFFF;
+  --acao-fundo: #E5ECFD;     /* azul bem claro para avisos */
+  --acao-borda: #B9C9F7;
+
+  --alerta: #B42318;
+  --alerta-texto: #FFFFFF;
+  --alerta-fundo: #FEE4E2;
+  --alerta-sub: #FEE4E2;
+
+  --suspeito: #93370D;
+  --suspeito-fundo: #FEF0C7;
+  --suspeito-borda: #E0A800;
+
+  --seguro: #067647;
+  --seguro-texto: #FFFFFF;
+  --seguro-fundo: #DCFAE6;
+  --seguro-borda: #8FD9AE;
+
+  --selo: #FDE68A;
+  --selo-texto: #78350F;
+
+  --whats: #067647;          /* "Perguntar para": verde escuro, lê bem com texto branco */
+  --foco: #F59E0B;
+  --sombra: 0 1px 2px rgba(27, 31, 42, 0.06), 0 4px 12px rgba(27, 31, 42, 0.06);
   --raio: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --fundo: #14171F;
+    --cartao: #1E2533;
+    --cartao-2: #262E3E;
+    --texto: #E8EAF0;
+    --texto-suave: #B7BECC;
+    --borda: #343D50;
+
+    --topo: #10264D;          /* azul bem escuro: o topo não se mistura com os cartões */
+    --topo-texto: #E8EAF0;
+    --topo-sub: #B7BECC;
+
+    --acao: #8AB4FF;          /* no escuro, cores mais claras e suaves (não "vibram") */
+    --acao-texto: #14171F;
+    --acao-fundo: #1B2A4A;
+    --acao-borda: #35507F;
+
+    --alerta: #FFB4A8;
+    --alerta-texto: #4A0D07;
+    --alerta-fundo: #3B1210;
+    --alerta-sub: #4A0D07;
+
+    --suspeito: #FCD34D;
+    --suspeito-fundo: #3A2A05;
+    --suspeito-borda: #FCD34D;
+
+    --seguro: #7EE2A8;
+    --seguro-texto: #0E2E1E;
+    --seguro-fundo: #0E2E1E;
+    --seguro-borda: #7EE2A8;
+
+    --selo: #FDE68A;
+    --selo-texto: #4A2300;
+
+    --whats: #7EE2A8;
+    --sombra: none;
+  }
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -36,12 +99,12 @@ body {
 
 /* ---------- topo ---------- */
 .topo {
-  background: linear-gradient(135deg, var(--azul) 0%, var(--azul-2) 100%);
-  color: #fff;
+  position: relative;
+  background: var(--topo);
+  color: var(--topo-texto);
   padding: 26px 16px 46px;
   text-align: center;
   border-radius: 0 0 32px 32px;
-  box-shadow: 0 6px 20px rgba(11, 61, 145, 0.25);
 }
 .topo h1 {
   margin: 0;
@@ -56,9 +119,18 @@ body {
   width: 44px; height: 44px;
   background: url("icone-192.png") center / cover;
   border-radius: 12px;
-  box-shadow: 0 0 0 3px rgba(255,255,255,0.35);
 }
-.topo .sub { margin: 6px 0 0; font-size: 1rem; opacity: 0.92; }
+.topo .sub { margin: 6px 0 0; font-size: 1rem; color: var(--topo-sub); }
+body:not([data-tela="tela-inicio"]) .topo h1 { margin-top: 52px; }
+
+/* Botão "Início" fixo no topo, sempre no mesmo lugar */
+.topo-inicio {
+  position: absolute; top: 12px; left: 12px;
+  font: inherit; font-size: 0.95rem; font-weight: 800;
+  color: var(--texto); background: var(--cartao); border: none; border-radius: 14px;
+  padding: 10px 14px; min-height: 52px; cursor: pointer;
+}
+.topo-inicio[hidden] { display: none; }
 
 main {
   max-width: 620px;
@@ -75,12 +147,17 @@ main {
 }
 @keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-h2 { font-size: 1.35rem; margin: 4px 0 16px; color: var(--azul); }
+h2 { font-size: 1.35rem; margin: 4px 0 16px; color: var(--texto); }
 h3 { font-size: 1.15rem; margin: 22px 0 8px; }
 
-.pergunta { font-size: 1.3rem; font-weight: 700; margin: 2px 0 18px; text-align: center; }
+.pergunta { font-size: 1.3rem; font-weight: 700; margin: 2px 0 16px; text-align: center; }
 .progresso { font-size: 0.95rem; margin: 0 0 4px; color: var(--texto-suave); font-weight: 600; }
 .rotulo { display: block; font-weight: 700; margin-bottom: 10px; }
+
+/* foco visível igual em tudo (teclado e leitor de tela) */
+button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, label.btn:focus-within {
+  outline: 5px solid var(--foco); outline-offset: 3px;
+}
 
 /* ---------- botões ---------- */
 .btn {
@@ -95,119 +172,193 @@ h3 { font-size: 1.15rem; margin: 22px 0 8px; }
   font-weight: 700;
   font-family: inherit;
   text-align: left;
-  color: #fff;
-  background: linear-gradient(135deg, var(--azul) 0%, var(--azul-2) 100%);
+  color: var(--acao-texto);
+  background: var(--acao);
   border: none;
   border-radius: var(--raio);
-  box-shadow: 0 4px 12px rgba(11, 61, 145, 0.25);
   cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.15s;
+  transition: transform 0.08s;
+  justify-content: center;
 }
-.btn:active { transform: scale(0.97); box-shadow: 0 2px 6px rgba(11, 61, 145, 0.2); }
-.btn:focus-visible, textarea:focus-visible { outline: 5px solid #ff9800; outline-offset: 3px; }
+.btn:active { transform: scale(0.97); }
 .btn.grande { font-size: 1.22rem; }
-
-/* Tela inicial: botões em cartões claros com seta */
-#tela-inicio .btn.grande {
-  background: var(--azul-claro);
-  color: var(--azul);
-  box-shadow: none;
-  border: 2px solid #cfdcf6;
-}
-#tela-inicio .btn.grande::after {
-  content: "›";
-  margin-left: auto;
-  font-size: 2rem;
-  line-height: 1;
-  opacity: 0.6;
-}
+.btn:disabled { opacity: 0.5; cursor: default; }
+a.btn { text-decoration: none; }
+label.btn { cursor: pointer; }
 
 .btn.secundario {
   background: transparent;
-  color: var(--azul);
+  color: var(--texto);
   border: 2px solid var(--borda);
-  box-shadow: none;
-  justify-content: center;
   min-height: 64px;
   font-size: 1.05rem;
 }
-.btn.verde {
-  background: linear-gradient(135deg, var(--verde) 0%, var(--verde-2) 100%);
-  box-shadow: 0 4px 12px rgba(10, 122, 58, 0.3);
-  justify-content: center;
-}
-.btn.ouvir {
-  background: #fff;
-  color: var(--texto);
-  border: 2px solid var(--borda);
-  box-shadow: none;
-  justify-content: center;
-}
+.btn.verde { background: var(--seguro); color: var(--seguro-texto); }
+.btn.ouvir { background: var(--cartao); color: var(--texto); border: 2px solid var(--borda); }
+.btn.video, .btn.alerta { background: var(--alerta); color: var(--alerta-texto); }
+.btn.whats { background: var(--whats); color: var(--seguro-texto); }
 
+/* SIM e NÃO com a mesma cor: a cor não pode sugerir qual é a resposta "certa" */
 .sim-nao { display: flex; gap: 14px; }
-.sim-nao .btn { justify-content: center; font-size: 1.5rem; min-height: 100px; }
-.btn.sim { background: linear-gradient(135deg, var(--vermelho) 0%, var(--vermelho-2) 100%); box-shadow: 0 4px 12px rgba(179, 0, 30, 0.3); }
-.btn.nao { background: linear-gradient(135deg, var(--verde) 0%, var(--verde-2) 100%); box-shadow: 0 4px 12px rgba(10, 122, 58, 0.3); }
+.sim-nao .btn { font-size: 1.5rem; min-height: 100px; }
 
-label.btn { cursor: pointer; justify-content: center; }
+/* Colar e apagar */
+.colar-limpar { display: flex; gap: 12px; }
+.colar-limpar .btn { min-height: 64px; font-size: 1.05rem; }
+.btn.colar { flex: 3; }
+.btn.limpar { flex: 2; white-space: nowrap; padding: 0 12px; background: var(--cartao); color: var(--texto); border: 2px solid var(--borda); }
+
+/* ---------- tela inicial: grade bento ---------- */
+.bento {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ladrilho {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  min-height: 132px; padding: 14px;
+  font: inherit; font-size: 1.05rem; font-weight: 700; line-height: 1.25; text-align: left;
+  color: var(--texto); background: var(--cartao);
+  border: 2px solid var(--borda); border-radius: 22px;
+  cursor: pointer; transition: transform 0.08s;
+}
+.ladrilho:active { transform: scale(0.97); }
+.lad-icone { font-size: 2rem; line-height: 1; }
+.ladrilho.principal, .ladrilho.semana { grid-column: span 2; }
+.ladrilho.principal {
+  background: var(--acao); color: var(--acao-texto); border-color: var(--acao);
+  min-height: 150px; font-size: 1.3rem;
+}
+.lad-acao {
+  align-self: flex-end;
+  background: var(--acao-texto); color: var(--acao);
+  font-size: 0.95rem; font-weight: 800; padding: 8px 16px; border-radius: 999px;
+}
+.ladrilho.principal .lad-texto { margin-top: -4px; }
+.ladrilho.semana {
+  flex-direction: row; align-items: center; gap: 12px; min-height: 96px;
+  background: var(--alerta); color: var(--alerta-texto); border-color: var(--alerta);
+}
+.ladrilho.semana .semana-textos { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.semana-titulo { font-size: 1.15rem; font-weight: 800; }
+.semana-ultimo { font-size: 0.9rem; font-weight: 600; }
+.lad-seta { font-size: 2rem; line-height: 1; }
+.ladrilho.neutro { min-height: 112px; font-size: 1rem; background: var(--cartao-2); border-color: var(--cartao-2); }
+/* Letra grande no celular (ou tela estreita): uma coluna só, nada espremido */
+@container (max-width: 13em) {
+  .ladrilho, .ladrilho.principal, .ladrilho.semana { grid-column: 1 / -1; min-height: 0; }
+}
+/* No início, "Mandar o app" já é ladrilho */
+body[data-tela="tela-inicio"] .rodape .compartilhar { display: none; }
+
+.selo-novo {
+  display: inline-block; background: var(--selo); color: var(--selo-texto);
+  font-size: 0.8rem; font-weight: 900; padding: 2px 10px; border-radius: 999px; vertical-align: middle;
+  margin-left: 4px;
+}
+.selo-novo[hidden] { display: none; }
 
 /* ---------- campos ---------- */
-textarea {
+textarea, input[type="text"], input[type="tel"] {
   width: 100%;
   font-size: 1.1rem;
   font-family: inherit;
   color: var(--texto);
   padding: 16px;
-  background: #f8faff;
+  background: var(--fundo);
   border: 2px solid var(--borda);
   border-radius: 16px;
   margin-bottom: 16px;
-  resize: vertical;
 }
-textarea:focus { border-color: var(--azul-2); background: #fff; }
+textarea { resize: vertical; }
+textarea:focus, input:focus { border-color: var(--acao); }
+::placeholder { color: var(--texto-suave); opacity: 0.8; }
+
+.passos { margin: 0 0 16px; padding-left: 1.4em; }
+.passos li { margin-bottom: 8px; }
 
 /* ---------- avisos ---------- */
 .aviso, .dica {
-  background: var(--azul-claro);
-  border-left: 6px solid var(--azul-2);
+  background: var(--acao-fundo);
+  border: 2px solid var(--acao-borda);
   border-radius: 14px;
   padding: 8px 16px;
   margin-bottom: 18px;
 }
 .dica { margin-top: 20px; }
+.aviso-campo { background: var(--suspeito-fundo); color: var(--suspeito); font-weight: 700; border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
+.erro { color: var(--alerta); font-weight: 700; }
+.erro[role="alert"] { background: var(--alerta-fundo); border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
+.ok { background: var(--seguro-fundo); color: var(--seguro); font-weight: 700; border-radius: 12px; padding: 10px 14px; }
+.erro[hidden], .aviso-campo[hidden], .ok[hidden] { display: none; }
 
 /* ---------- resultado ---------- */
 .resultado {
   border-radius: 22px;
   padding: 22px 16px;
   text-align: center;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   border: 3px solid transparent;
 }
 .resultado p { margin: 4px 0; }
 .res-icone { font-size: 3.4rem; line-height: 1; }
-.res-titulo { font-size: 2.1rem; font-weight: 800; letter-spacing: 1px; }
+.resultado .res-titulo { font-size: 2.1rem; font-weight: 800; letter-spacing: 1px; color: inherit; margin: 4px 0; line-height: 1.15; }
 .res-resumo { font-size: 1.15rem; font-weight: 600; }
-.resultado.golpe { background: var(--vermelho-fundo); border-color: var(--vermelho-2); color: var(--vermelho); }
-.resultado.suspeito { background: var(--amarelo-fundo); border-color: #e0b000; color: var(--amarelo); }
-.resultado.normal { background: var(--verde-fundo); border-color: var(--verde-2); color: var(--verde); }
+.resultado.golpe, .acao-principal.golpe { background: var(--alerta-fundo); border-color: var(--alerta); color: var(--alerta); }
+.resultado.suspeito, .acao-principal.suspeito { background: var(--suspeito-fundo); border-color: var(--suspeito-borda); color: var(--suspeito); }
+.resultado.normal, .acao-principal.normal { background: var(--seguro-fundo); border-color: var(--seguro-borda); color: var(--seguro); }
+
+/* A ação mais importante, grande e sozinha */
+.acao-principal {
+  font-size: 1.3rem; font-weight: 800; line-height: 1.35;
+  padding: 16px 18px; border-radius: 18px; margin: 0 0 16px;
+  border: 3px solid;
+}
 
 .lista { padding-left: 1.2em; margin: 0 0 8px; }
 .lista li { margin-bottom: 10px; }
 .lista.fazer li { font-weight: 700; }
+#res-fazer-box[hidden] { display: none; }
 
-.cartao {
-  background: #fff;
+.video-jerildo { background: var(--alerta-fundo); border: 2px solid var(--alerta); border-radius: 18px; padding: 8px 16px 4px; margin: 18px 0; }
+.video-jerildo[hidden] { display: none; }
+.lembrete-voltar { margin: -6px 0 14px; font-size: 0.95rem; font-weight: 600; color: var(--texto-suave); text-align: center; }
+
+.alerta-box, .convite, .contato-form, .cartao {
+  background: var(--cartao);
   border: 2px solid var(--borda);
   border-radius: 18px;
-  padding: 4px 16px 12px;
-  margin-bottom: 16px;
+  padding: 8px 16px 16px;
+  margin: 20px 0;
 }
-.cartao h3 { color: var(--vermelho); margin-top: 12px; }
-.cartao .defesa { font-weight: 700; color: var(--verde); }
+.convite { background: var(--suspeito-fundo); border-color: var(--suspeito-borda); }
+.alerta-previa { display: block; width: 100%; max-width: 360px; margin: 14px auto 0; border-radius: 14px; }
 
-.erro { color: var(--vermelho); font-weight: 700; }
+/* ---------- golpes da semana ---------- */
+.cartao { margin: 0 0 16px; padding: 4px 16px 12px; }
+.cartao h3 { color: var(--alerta); margin-top: 12px; }
+.cartao .data { color: var(--texto-suave); font-weight: 700; margin: 12px 0 0; }
+.cartao .defesa { font-weight: 700; color: var(--seguro); }
 
+/* ---------- pessoas de confiança ---------- */
+.contato-salvo {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--seguro-fundo); border: 2px solid var(--seguro-borda); border-radius: 16px;
+  padding: 10px 12px; margin-bottom: 12px;
+}
+.contato-salvo p { margin: 0; flex: 1; overflow-wrap: anywhere; }
+.contato-salvo .btn.limpar { width: auto; margin: 0; min-height: 56px; flex: 0 0 auto; }
+.contato-form { margin: 0 0 16px; }
+.contato-form input { font-size: 1.25rem; padding: 14px; margin-bottom: 10px; }
+.contato-form[hidden] { display: none; }
+
+/* ---------- print ---------- */
+.miniatura { display: block; max-width: 70%; max-height: 240px; margin: 12px auto; border-radius: 14px; border: 2px solid var(--borda); }
+progress { width: 100%; height: 22px; accent-color: var(--acao); }
+
+/* ---------- rodapé ---------- */
 .rodape {
   max-width: 620px;
   margin: 18px auto 30px;
@@ -216,166 +367,40 @@ textarea:focus { border-color: var(--azul-2); background: #fff; }
   color: var(--texto-suave);
   text-align: center;
 }
-
-/* ---------- print ---------- */
-.miniatura { display: block; max-width: 70%; max-height: 240px; margin: 12px auto; border-radius: 14px; box-shadow: var(--sombra); }
-progress { width: 100%; height: 22px; accent-color: var(--azul-2); }
-
-/* etapa 4: contatos e datas */
-.cartao .data { color: #555; font-weight: 700; margin: 12px 0 0; }
-.contato-form { background: #fff; border: 2px solid var(--borda); border-radius: 18px; padding: 8px 16px 16px; margin-bottom: 16px; }
-.contato-form input { width: 100%; box-sizing: border-box; font-size: 1.25rem; padding: 14px; border: 2px solid var(--borda); border-radius: 12px; margin-bottom: 10px; }
-.contato-form input:focus-visible { outline: 5px solid #ff9800; outline-offset: 2px; }
-a.btn { text-decoration: none; }
-.btn.whats { background: linear-gradient(135deg, #1faa53 0%, #0a7a3a 100%); justify-content: center; }
-.convite { background: #fff8e1; border: 2px solid #ffb300; border-radius: 18px; padding: 8px 16px 16px; margin: 20px 0; }
-.btn.video { justify-content: center; background: linear-gradient(135deg, #c13584 0%, #833ab4 100%); margin-top: 8px; }
-
-/* divulgação: mandar app, cartão de alerta, autor */
-.btn.compartilhar { border-color: #1faa53; color: #0a7a3a; }
-.alerta-box { background: #fff; border: 2px solid var(--borda); border-radius: 18px; padding: 8px 16px 16px; margin: 20px 0; }
-.btn.alerta { justify-content: center; background: linear-gradient(135deg, #e0213f 0%, #b3001e 100%); }
-.alerta-previa { display: block; width: 100%; max-width: 360px; margin: 14px auto 0; border-radius: 14px; box-shadow: var(--sombra); }
-.rodape .autor { margin-top: 10px; }
-
-/* ---------- versão e atualização ---------- */
-.rodape .versao { margin: 14px 0 6px; padding: 10px 12px; background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px; }
-.rodape .versao p { margin: 4px 0; }
-#versao-info { font-weight: 700; color: var(--texto); }
-#versao-info.offline { color: var(--amarelo); }
+.rodape .btn.compartilhar { margin: 0 0 16px; background: var(--cartao); color: var(--texto); border: 2px solid var(--borda); }
+.rodape .autor { font-size: 1rem; margin-top: 10px; }
+.rodape a { color: var(--acao); font-weight: 700; }
+.aviso-offline { color: var(--suspeito); font-weight: 700; }
+.aviso-offline[hidden] { display: none; }
 .btn-link {
   font: inherit; font-size: 1rem; font-weight: 700;
-  color: var(--azul-2); background: none; border: none;
+  color: var(--acao); background: none; border: none;
   padding: 10px 8px; min-height: 48px; cursor: pointer; text-decoration: underline;
 }
-.btn-link:focus-visible { outline: 5px solid #ff9800; outline-offset: 3px; }
+
+/* ---------- versão e atualização ---------- */
+#tela-sobre .versao { margin: 18px 0; padding: 12px; background: var(--cartao-2); border-radius: 14px; }
+.versao p { margin: 4px 0; }
+#versao-info { font-weight: 700; color: var(--texto); }
+#versao-info.offline { color: var(--suspeito); }
 .faixa-atualizar {
   /* margem de baixo maior porque o "main" sobe 28px por cima do topo */
   display: block; position: relative; z-index: 2;
   width: calc(100% - 32px); max-width: 620px; margin: 12px auto 40px;
   padding: 18px 16px; min-height: 64px;
-  font: inherit; font-size: 1.2rem; font-weight: 800; color: #fff;
-  background: var(--verde-2); border: 3px solid var(--verde); border-radius: 16px;
-  box-shadow: 0 6px 16px rgba(10, 122, 58, 0.3); cursor: pointer;
+  font: inherit; font-size: 1.2rem; font-weight: 800;
+  color: var(--seguro-texto); background: var(--seguro); border: none; border-radius: 16px;
+  cursor: pointer;
 }
 .faixa-atualizar[hidden] { display: none; }
-.faixa-atualizar:focus-visible { outline: 5px solid #ff9800; outline-offset: 3px; }
-.rodape a { color: var(--azul-2); font-weight: 700; }
 
-/* ---------- correções de UX (v11) ---------- */
-/* SIM e NÃO com a mesma cor: a cor não pode sugerir qual é a resposta "certa" */
-.btn.sim, .btn.nao {
-  background: linear-gradient(135deg, var(--azul) 0%, var(--azul-2) 100%);
-  box-shadow: 0 4px 12px rgba(11, 61, 145, 0.25);
-}
-/* Título do resultado agora é h2 (para o foco e o leitor de tela), mas mantém a cor do nível */
-.resultado .res-titulo { color: inherit; margin: 4px 0; line-height: 1.15; }
-/* Colar e apagar */
-.colar-limpar { display: flex; gap: 12px; }
-.colar-limpar .btn { justify-content: center; min-height: 64px; font-size: 1.05rem; }
-.btn.colar { flex: 3; }
-.btn.limpar { flex: 2; white-space: nowrap; padding: 0 12px; background: #fff; color: var(--texto); border: 2px solid var(--borda); box-shadow: none; }
-.aviso-campo { background: var(--amarelo-fundo); color: #5c4400; font-weight: 700; border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
-.erro[role="alert"] { background: var(--vermelho-fundo); border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
-.erro[hidden], .aviso-campo[hidden] { display: none; }
-/* Faixa de atualização: verde mais escuro para o texto branco ler melhor */
-.faixa-atualizar { background: var(--verde); border-color: #075c2b; }
-/* Mandar o app: agora no rodapé, em todas as telas */
-.rodape .btn.compartilhar { margin: 0 0 16px; background: var(--cartao); }
 /* Menos movimento para quem pediu isso no celular */
 @media (prefers-reduced-motion: reduce) {
   .tela { animation: none; }
-  .btn { transition: none; }
-  .btn:active { transform: none; }
+  .btn, .ladrilho { transition: none; }
+  .btn:active, .ladrilho:active { transform: none; }
 }
-
-/* ---------- v12: golpe da semana em destaque, ação principal, idosos ---------- */
-/* Botão "Início" fixo no topo, sempre no mesmo lugar */
-.topo { position: relative; }
-.topo-inicio {
-  position: absolute; top: 12px; left: 12px;
-  font: inherit; font-size: 0.95rem; font-weight: 800;
-  color: var(--azul); background: #fff; border: none; border-radius: 14px;
-  padding: 10px 14px; min-height: 52px; cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
-}
-.topo-inicio[hidden] { display: none; }
-.topo-inicio:focus-visible { outline: 5px solid #ff9800; outline-offset: 3px; }
-/* com o botão no topo, o nome desce um pouco para não encostar nele em celular estreito */
-body:has(.topo-inicio:not([hidden])) .topo h1 { margin-top: 52px; }
-
-/* Cartão de destaque: Golpe da semana */
-.destaque {
-  background: linear-gradient(135deg, #b3001e 0%, #e0213f 55%, #ff6a00 100%);
-  color: #fff;
-  border-radius: 22px;
-  padding: 16px 16px 4px;
-  margin: 0 0 22px;
-  box-shadow: 0 6px 18px rgba(179, 0, 30, 0.35);
-}
-.destaque[hidden] { display: none; }
-.destaque-etiqueta { margin: 0 0 4px; font-size: 0.95rem; font-weight: 900; letter-spacing: 1px; }
-.destaque .destaque-titulo { color: #fff; font-size: 1.45rem; margin: 0 0 8px; line-height: 1.2; }
-.destaque-defesa { margin: 0 0 14px; font-weight: 700; }
-.destaque .btn.video {
-  background: #fff; color: #b3001e; box-shadow: 0 3px 10px rgba(0,0,0,0.2);
-  font-size: 1.25rem; min-height: 80px; margin-bottom: 6px;
-}
-.destaque .lembrete-voltar { color: #fff; opacity: 0.95; }
-.btn.destaque-todos {
-  background: rgba(255,255,255,0.18); color: #fff; border: 2px solid rgba(255,255,255,0.7);
-  box-shadow: none; justify-content: center; min-height: 60px; font-size: 1rem; margin-top: 8px;
-}
-.selo-novo {
-  display: inline-block; background: #ffd60a; color: #4a2c00;
-  font-size: 0.8rem; font-weight: 900; padding: 2px 10px; border-radius: 999px; vertical-align: middle;
-}
-.lembrete-voltar { margin: 0 0 14px; font-size: 0.95rem; font-weight: 600; color: var(--texto-suave); text-align: center; }
-.btn.video { justify-content: center; }
-
-/* Resultado: a ação principal, grande e sozinha */
-.acao-principal {
-  font-size: 1.3rem; font-weight: 800; line-height: 1.35;
-  padding: 16px 18px; border-radius: 18px; margin: 0 0 16px;
-  border: 3px solid currentColor;
-}
-.acao-principal.golpe { background: var(--vermelho-fundo); color: var(--vermelho); }
-.acao-principal.suspeito { background: var(--amarelo-fundo); color: #5c4400; }
-.acao-principal.normal { background: var(--verde-fundo); color: var(--verde); }
-.video-jerildo { background: #f7ecfb; border: 2px solid #c13584; border-radius: 18px; padding: 8px 16px 4px; margin: 18px 0; }
-#res-fazer-box[hidden], .video-jerildo[hidden] { display: none; }
-
-/* Passo a passo numerado */
-.passos { margin: 0 0 16px; padding-left: 1.4em; }
-.passos li { margin-bottom: 8px; }
-
-/* Pessoas de confiança: uma por vez */
-.contato-salvo {
-  display: flex; align-items: center; gap: 12px;
-  background: var(--verde-fundo); border: 2px solid #b8e6c8; border-radius: 16px;
-  padding: 10px 12px; margin-bottom: 12px;
-}
-.contato-salvo p { margin: 0; flex: 1; overflow-wrap: anywhere; }
-.contato-salvo .btn.limpar { width: auto; margin: 0; min-height: 56px; flex: 0 0 auto; }
-.contato-form[hidden] { display: none; }
-.ok { background: var(--verde-fundo); color: var(--verde); font-weight: 700; border-radius: 12px; padding: 10px 14px; }
-.ok[hidden] { display: none; }
-
-/* Rodapé mais limpo */
-.rodape .autor { font-size: 1rem; }
-.aviso-offline { color: var(--amarelo); font-weight: 700; }
-.aviso-offline[hidden] { display: none; }
-#tela-sobre .versao { margin: 18px 0; padding: 12px; background: var(--fundo); border-radius: 14px; }
-/* destaque compacto: chama atenção sem esconder os botões principais */
-#tela-inicio .destaque .btn.video {
-  background: #fff; color: #b3001e; border: none; box-shadow: 0 3px 10px rgba(0,0,0,0.2);
-  justify-content: center; min-height: 72px; font-size: 1.2rem;
-}
-#tela-inicio .destaque .btn.video::after { content: none; }
-.destaque .destaque-defesa { display: none; }
-.destaque .destaque-titulo { font-size: 1.35rem; margin-bottom: 12px; }
-.destaque .lembrete-voltar { font-size: 0.85rem; margin-bottom: 4px; }
-.btn.destaque-todos {
-  background: none; border: none; text-decoration: underline; min-height: 52px;
-  padding: 6px; margin: 0 0 4px; font-size: 1rem;
+@media (prefers-reduced-motion: no-preference) {
+  .ladrilho.semana .selo-novo { animation: pulsar 1.6s ease-in-out infinite; }
+  @keyframes pulsar { 50% { transform: scale(1.12); } }
 }

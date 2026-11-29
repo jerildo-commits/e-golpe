@@ -109,6 +109,8 @@ function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id; });
   // Botão "🏠 Início" no topo: sempre no mesmo lugar, em todas as telas menos no início.
   document.getElementById('btn-topo-inicio').hidden = id === 'tela-inicio';
+  // No início, "Mandar o app" já é um ladrilho: o botão do rodapé some ali para não repetir.
+  document.body.dataset.tela = id;
   if (id === 'tela-video') iniciarVideo();
   if (id === 'tela-contatos') montarFormContatos();
   window.speechSynthesis && speechSynthesis.cancel();
@@ -370,24 +372,11 @@ function montarSemana() {
   montarDestaque();
 }
 
-// Cartão grande no topo do início: o golpe mais novo, com o vídeo do Jerildo.
+// Botão "Golpes da semana" do início: mostra o nome do golpe mais novo e o selo NOVO.
 function montarDestaque() {
-  const box = document.getElementById('destaque-semana');
-  const lista = golpesOrdenados();
-  box.innerHTML = '';
-  if (!lista.length) { box.hidden = true; return; }
-  // Prefere o mais novo que tem vídeo, se ele for da última semana; senão, o mais novo.
-  const g = lista.find(x => temVideo(x) && ehNovo(x)) || lista[0];
-  box.hidden = false;
-  box.innerHTML = '<p class="destaque-etiqueta">🔥 GOLPE DA SEMANA' + (ehNovo(g) ? ' <span class="selo-novo">NOVO</span>' : '') + '</p>' +
-    '<h2 class="destaque-titulo">' + escaparHtml(g.titulo) + '</h2>' +
-    '<p class="destaque-defesa">✅ ' + escaparHtml(g.defesa) + '</p>';
-  if (temVideo(g)) box.appendChild(botaoVideo(g, '▶️ Ver o vídeo do Jerildo'));
-  const todos = document.createElement('button');
-  todos.className = 'btn destaque-todos';
-  todos.textContent = '📢 Ver todos os golpes da semana (' + lista.length + ')';
-  todos.addEventListener('click', () => mostrarTela('tela-semana'));
-  box.appendChild(todos);
+  const g = golpesOrdenados()[0];
+  document.getElementById('semana-ultimo').textContent = g ? g.titulo + (temVideo(g) ? ' · tem vídeo ▶️' : '') : '';
+  document.getElementById('semana-selo').hidden = !(g && ehNovo(g));
 }
 
 // No resultado: se o golpe encontrado tem vídeo do Jerildo, mostra o botão ali mesmo.
@@ -907,6 +896,7 @@ function ligarBotoes() {
   });
   ligarFala();
   document.getElementById('btn-mandar-app').addEventListener('click', mandarApp);
+  document.getElementById('btn-mandar-app-inicio').addEventListener('click', mandarApp);
   document.getElementById('btn-alerta').addEventListener('click', () => compartilharAlerta().catch(e => console.error(e)));
   document.getElementById('btn-salvar-contato').addEventListener('click', salvarContato);
   // Perfil do Jerildo no rodapé: app do Instagram se tiver; senão o canal do YouTube (se configurado).

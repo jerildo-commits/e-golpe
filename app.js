@@ -4,7 +4,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 11;
+const VERSAO_APP = 12;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -107,6 +107,8 @@ function analisarMensagem(texto) {
 // ---------- telas ----------
 function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id; });
+  // Botão "🏠 Início" no topo: sempre no mesmo lugar, em todas as telas menos no início.
+  document.getElementById('btn-topo-inicio').hidden = id === 'tela-inicio';
   if (id === 'tela-video') iniciarVideo();
   if (id === 'tela-contatos') montarFormContatos();
   window.speechSynthesis && speechSynthesis.cancel();
@@ -119,7 +121,7 @@ const ICONES = { golpe: '🔴', suspeito: '🟡', normal: '🟢' };
 
 let ultimoResultado = null;
 
-function mostrarResultado(nivel, motivos, fazer, dica, nomes) {
+function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais) {
   ultimoResultado = { nivel, motivos, fazer, nomes: nomes || [] };
   const r = REGRAS.respostas[nivel];
   const caixa = document.getElementById('resultado-caixa');
@@ -128,11 +130,18 @@ function mostrarResultado(nivel, motivos, fazer, dica, nomes) {
   document.getElementById('res-titulo').textContent = r.titulo;
   document.getElementById('res-resumo').textContent = r.resumo;
 
+  // A ação mais importante vem sozinha, grande, logo abaixo da cor. O resto fica em lista.
+  const principal = document.getElementById('res-principal');
+  principal.className = 'acao-principal ' + nivel;
+  principal.textContent = (nivel === 'normal' ? '👉 ' : '🛑 ') + r.fazerPadrao;
+
   const listaMotivos = motivos.length ? motivos : ['Não achamos pedido de dinheiro, senha, link estranho nem pressa.'];
-  const listaFazer = [...new Set([...fazer.slice(0, 3), r.fazerPadrao])];
+  const listaFazer = [...new Set(fazer.slice(0, 3))].filter(f => f && f !== r.fazerPadrao);
 
   preencherLista('res-motivos', listaMotivos);
   preencherLista('res-fazer', listaFazer);
+  document.getElementById('res-fazer-box').hidden = !listaFazer.length;
+  montarVideoDoResultado(nivel, sinais || []);
 
   const elDica = document.getElementById('res-dica');
   if (dica) { elDica.hidden = false; elDica.innerHTML = '<p><strong>Dica sobre vídeos:</strong> ' + escaparHtml(dica) + '</p>'; }
@@ -142,7 +151,7 @@ function mostrarResultado(nivel, motivos, fazer, dica, nomes) {
   document.getElementById('res-alerta').hidden = nivel === 'normal';
   document.getElementById('alerta-aviso').hidden = true;
   document.getElementById('alerta-previa').hidden = true;
-  textoParaOuvir = [r.titulo + '.', r.resumo, 'Por quê:', ...listaMotivos, 'O que fazer:', ...listaFazer, dica || ''].join(' ');
+  textoParaOuvir = [r.titulo + '.', r.resumo, r.fazerPadrao, ...listaFazer, 'Por quê:', ...listaMotivos, dica || ''].join(' ');
   mostrarTela('tela-resultado');
 }
 
@@ -316,27 +325,142 @@ function formatarData(iso) {
   return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
 }
 
+// Do mais novo para o mais antigo. Golpe sem data vai para o fim.
+function golpesOrdenados() {
+  return [...(REGRAS.golpesDaSemana || [])].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+}
+
+function linkOk(u) { return /^https:\/\//.test(u || ''); }
+function temVideo(g) { return linkOk(g.video) || linkOk(g.youtube); }
+
+// Golpe postado há 7 dias ou menos ganha o selo "NOVO".
+function ehNovo(g) {
+  const t = Date.parse((g.data || '') + 'T12:00:00');
+  return !isNaN(t) && (Date.now() - t) <= 7 * 864e5;
+}
+
+// Botão do vídeo + o lembrete de como voltar (muitos idosos se perdem ao sair do app).
+function botaoVideo(g, texto) {
+  const frag = document.createDocumentFragment();
+  const b = document.createElement('button');
+  b.className = 'btn grande video';
+  b.textContent = texto || '▶️ Ver vídeo do Jerildo';
+  b.addEventListener('click', () => abrirVideo(g.video, g.youtube));
+  frag.appendChild(b);
+  const p = document.createElement('p');
+  p.className = 'lembrete-voltar';
+  p.textContent = 'Depois do vídeo, toque na seta ◀ do celular para voltar aqui.';
+  frag.appendChild(p);
+  return frag;
+}
+
 function montarSemana() {
   const box = document.getElementById('lista-semana');
   box.innerHTML = '';
-  // Do mais novo para o mais antigo. Golpe sem data vai para o fim.
-  const lista = [...REGRAS.golpesDaSemana].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-  for (const g of lista) {
+  for (const g of golpesOrdenados()) {
     const div = document.createElement('div');
     div.className = 'cartao';
     const data = formatarData(g.data);
-    div.innerHTML = (data ? '<p class="data">📅 ' + data + '</p>' : '') +
+    div.innerHTML = (data ? '<p class="data">📅 ' + data + (ehNovo(g) ? ' <span class="selo-novo">NOVO</span>' : '') + '</p>' : '') +
       '<h3>⚠️ ' + escaparHtml(g.titulo) + '</h3><p>' + escaparHtml(g.como) +
       '</p><p class="defesa">✅ ' + escaparHtml(g.defesa) + '</p>';
-    if (/^https:\/\//.test(g.video || '')) {
-      const a = document.createElement('a');
-      a.className = 'btn grande video';
-      a.href = g.video; a.target = '_blank'; a.rel = 'noopener';
-      a.textContent = '▶️ Ver vídeo do Jerildo';
-      div.appendChild(a);
-    }
+    if (temVideo(g)) div.appendChild(botaoVideo(g));
     box.appendChild(div);
   }
+  montarDestaque();
+}
+
+// Cartão grande no topo do início: o golpe mais novo, com o vídeo do Jerildo.
+function montarDestaque() {
+  const box = document.getElementById('destaque-semana');
+  const lista = golpesOrdenados();
+  box.innerHTML = '';
+  if (!lista.length) { box.hidden = true; return; }
+  // Prefere o mais novo que tem vídeo, se ele for da última semana; senão, o mais novo.
+  const g = lista.find(x => temVideo(x) && ehNovo(x)) || lista[0];
+  box.hidden = false;
+  box.innerHTML = '<p class="destaque-etiqueta">🔥 GOLPE DA SEMANA' + (ehNovo(g) ? ' <span class="selo-novo">NOVO</span>' : '') + '</p>' +
+    '<h2 class="destaque-titulo">' + escaparHtml(g.titulo) + '</h2>' +
+    '<p class="destaque-defesa">✅ ' + escaparHtml(g.defesa) + '</p>';
+  if (temVideo(g)) box.appendChild(botaoVideo(g, '▶️ Ver o vídeo do Jerildo'));
+  const todos = document.createElement('button');
+  todos.className = 'btn destaque-todos';
+  todos.textContent = '📢 Ver todos os golpes da semana (' + lista.length + ')';
+  todos.addEventListener('click', () => mostrarTela('tela-semana'));
+  box.appendChild(todos);
+}
+
+// No resultado: se o golpe encontrado tem vídeo do Jerildo, mostra o botão ali mesmo.
+function montarVideoDoResultado(nivel, sinais) {
+  const box = document.getElementById('res-video-jerildo');
+  box.innerHTML = '';
+  const g = nivel !== 'normal' && golpesOrdenados().find(x => x.sinal && sinais.includes(x.sinal) && temVideo(x));
+  if (!g) { box.hidden = true; return; }
+  box.hidden = false;
+  box.className = 'video-jerildo';
+  box.innerHTML = '<p><strong>🎬 O Jerildo explicou esse golpe em vídeo:</strong> ' + escaparHtml(g.titulo) + '</p>';
+  box.appendChild(botaoVideo(g));
+}
+
+// ---------- abrir vídeo: Instagram se tiver o app, senão YouTube ----------
+// Um site não consegue ver a lista de apps do celular. Então:
+// - Android: pede ao Chrome "abra no app do Instagram; se não tiver, abra o YouTube" (intent com fallback).
+// - iPhone: tenta abrir o app do Instagram; se em 2 s nada aconteceu, abre o YouTube.
+// - Dentro do próprio Instagram: abre o Instagram. Computador: YouTube (o Instagram pede login no navegador).
+function ehAndroid() { return /android/i.test(navigator.userAgent); }
+function ehIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function dentroDoInstagram() { return /Instagram/i.test(navigator.userAgent); }
+
+function abrirFora(url) {
+  const w = window.open(url, '_blank', 'noopener');
+  if (!w) location.href = url; // se o navegador bloquear a janela nova
+}
+
+// Converte o código do reel (ex.: DfclJSvKkof) no número que o app do iPhone usa.
+function idDoInstagram(url) {
+  const m = /instagram\.com\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/.exec(url);
+  if (!m || typeof BigInt === 'undefined') return null;
+  const alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  let id = BigInt(0);
+  for (const c of m[1].slice(0, 11)) id = id * BigInt(64) + BigInt(alfabeto.indexOf(c));
+  return id.toString();
+}
+
+// Endereço do app do Instagram no iPhone (vídeo ou perfil).
+function esquemaInstagramIOS(url) {
+  const id = idDoInstagram(url);
+  if (id) return 'instagram://media?id=' + id;
+  const perfil = /instagram\.com\/([A-Za-z0-9_.]+)\/?$/.exec(url.split('?')[0]);
+  return perfil ? 'instagram://user?username=' + perfil[1] : null;
+}
+
+function abrirVideo(ig, yt) {
+  ig = linkOk(ig) ? ig : ''; yt = linkOk(yt) ? yt : '';
+  if (!ig && !yt) return;
+  if (!ig) { abrirFora(yt); return; }
+  if (!yt || dentroDoInstagram()) { abrirFora(ig); return; }
+  if (ehAndroid()) {
+    const u = new URL(ig);
+    location.href = 'intent://' + u.host + u.pathname + u.search +
+      '#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url=' + encodeURIComponent(yt) + ';end';
+    return;
+  }
+  if (ehIOS()) {
+    const esquema = esquemaInstagramIOS(ig);
+    if (!esquema) { abrirFora(yt); return; }
+    let saiu = false;
+    const marcar = () => { if (document.hidden) saiu = true; };
+    document.addEventListener('visibilitychange', marcar);
+    window.addEventListener('pagehide', marcar);
+    location.href = esquema;
+    setTimeout(() => {
+      document.removeEventListener('visibilitychange', marcar);
+      window.removeEventListener('pagehide', marcar);
+      if (!saiu && !document.hidden) location.href = yt; // o Instagram não abriu: vai para o YouTube
+    }, 2000);
+    return;
+  }
+  abrirFora(yt); // computador
 }
 
 // ---------- etapa 4: pessoas de confiança ----------
@@ -353,47 +477,58 @@ function numeroWhats(tel) {
   return n.replace(/^0+/, '');
 }
 
-function montarFormContatos() {
+const MAX_CONTATOS = 3;
+
+function gravarContatos(lista) {
+  try { localStorage.setItem(CHAVE_CONTATOS, JSON.stringify(lista)); return true; } catch (e) { return false; }
+}
+
+// Uma pessoa por vez: as já salvas aparecem em cima, e embaixo só um formulário curto.
+function montarFormContatos(msgOk) {
   const box = document.getElementById('lista-contatos');
   const atuais = lerContatos();
   box.innerHTML = '';
-  for (let i = 0; i < 3; i++) {
-    const c = atuais[i] || { nome: '', tel: '' };
+  atuais.forEach((c, i) => {
     const div = document.createElement('div');
-    div.className = 'contato-form';
-    div.innerHTML = '<h3>Pessoa ' + (i + 1) + '</h3>' +
-      '<label class="rotulo" for="ct-nome-' + i + '">Nome:</label>' +
-      '<input id="ct-nome-' + i + '" type="text" autocomplete="off" placeholder="Ex.: Ana (filha)">' +
-      '<label class="rotulo" for="ct-tel-' + i + '">WhatsApp com DDD:</label>' +
-      '<input id="ct-tel-' + i + '" type="tel" inputmode="numeric" placeholder="Ex.: 11 98765-4321">';
+    div.className = 'contato-salvo';
+    const p = document.createElement('p');
+    p.innerHTML = '<strong>✅ ' + escaparHtml(c.nome) + '</strong><br>' + escaparHtml(c.tel);
+    const b = document.createElement('button');
+    b.className = 'btn limpar';
+    b.textContent = '🗑️ Tirar';
+    b.setAttribute('aria-label', 'Tirar ' + c.nome + ' da lista');
+    b.addEventListener('click', () => {
+      if (!confirm('Tirar ' + c.nome + ' da lista?')) return;
+      const lista = lerContatos(); lista.splice(i, 1); gravarContatos(lista);
+      montarFormContatos(c.nome + ' saiu da lista.');
+    });
+    div.append(p, b);
     box.appendChild(div);
-    document.getElementById('ct-nome-' + i).value = c.nome;
-    document.getElementById('ct-tel-' + i).value = c.tel;
-  }
+  });
+  const cheio = atuais.length >= MAX_CONTATOS;
+  document.getElementById('form-contato').hidden = cheio;
+  document.getElementById('form-contato-titulo').textContent = atuais.length ? 'Cadastrar mais uma pessoa' : 'Cadastrar uma pessoa';
+  document.getElementById('ct-nome').value = '';
+  document.getElementById('ct-tel').value = '';
   document.getElementById('contatos-aviso').hidden = true;
+  const ok = document.getElementById('contatos-ok');
+  const texto = msgOk || (cheio ? 'Você já cadastrou ' + MAX_CONTATOS + ' pessoas. Para trocar, tire uma da lista.' : '');
+  ok.textContent = texto; ok.hidden = !texto;
 }
 
-function salvarContatos() {
-  const lista = [];
+function salvarContato() {
   const aviso = document.getElementById('contatos-aviso');
-  aviso.hidden = false;
-  for (let i = 0; i < 3; i++) {
-    const nome = document.getElementById('ct-nome-' + i).value.trim();
-    const tel = document.getElementById('ct-tel-' + i).value.trim();
-    if (!nome && !tel) continue;
-    const n = numeroWhats(tel);
-    if (!nome || n.length < 10 || n.length > 11) {
-      aviso.className = 'erro';
-      aviso.textContent = 'Confira a pessoa ' + (i + 1) + ': precisa do nome e do WhatsApp com DDD (ex.: 11 98765-4321).';
-      return;
-    }
-    lista.push({ nome, tel });
-  }
-  try { localStorage.setItem(CHAVE_CONTATOS, JSON.stringify(lista)); } catch (e) {
-    aviso.className = 'erro'; aviso.textContent = 'Não consegui salvar neste celular.'; return;
-  }
-  aviso.className = 'rotulo';
-  aviso.textContent = lista.length ? '✅ Salvo! ' + lista.length + ' pessoa(s) cadastrada(s).' : 'Nenhuma pessoa cadastrada.';
+  const nome = document.getElementById('ct-nome').value.trim();
+  const tel = document.getElementById('ct-tel').value.trim();
+  const n = numeroWhats(tel);
+  const erro = t => { aviso.textContent = t; aviso.hidden = false; };
+  if (!nome) { erro('Escreva o nome da pessoa.'); document.getElementById('ct-nome').focus(); return; }
+  if (n.length < 10 || n.length > 11) { erro('Confira o WhatsApp: precisa do DDD e do número. Ex.: 11 98765-4321.'); document.getElementById('ct-tel').focus(); return; }
+  const lista = lerContatos();
+  if (lista.length >= MAX_CONTATOS) return;
+  lista.push({ nome, tel });
+  if (!gravarContatos(lista)) { erro('Não consegui salvar neste celular.'); return; }
+  montarFormContatos('✅ ' + nome + ' foi salvo(a)! Agora, quando ficar na dúvida, é só tocar em "Perguntar para ' + nome + '".');
 }
 
 function linkWhats(contato) {
@@ -612,7 +747,7 @@ function ligarFala() {
     rec.onerror = e => { status.hidden = false; status.textContent = e.error === 'not-allowed'
       ? 'Precisa permitir o microfone para falar a mensagem.' : 'Não entendi. Toque e tente de novo.'; };
     rec.onend = () => {
-      rec = null; btn.textContent = '🎤 Falar a mensagem';
+      rec = null; btn.textContent = '🎤 Ou fale a mensagem em voz alta';
       // Só some o "estou ouvindo"; se deu erro, a mensagem de erro fica na tela.
       if (status.textContent === 'Pode falar… estou ouvindo.') status.hidden = true;
     };
@@ -639,7 +774,9 @@ function mostrarVersao() {
   if (regrasOffline) {
     el.className = 'offline';
     el.textContent = '⚠️ Sem internet: usando a lista de golpes de ' + (data || 'antes') + ' · Versão ' + VERSAO_APP;
+    document.getElementById('aviso-offline').hidden = false;
   } else {
+    document.getElementById('aviso-offline').hidden = true;
     el.className = '';
     el.textContent = 'Versão ' + VERSAO_APP + (data ? ' · Lista de golpes de ' + data : '');
   }
@@ -745,7 +882,7 @@ function ligarBotoes() {
     ultimaVerificacao = 'tela-mensagem';
     textoSuspeito = texto;
     const r = analisarMensagem(texto);
-    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes);
+    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais);
   });
   document.getElementById('btn-sim').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(true); });
   document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(false); });
@@ -766,12 +903,19 @@ function ligarBotoes() {
     ultimaVerificacao = 'tela-print';
     textoSuspeito = texto;
     const r = analisarMensagem(texto);
-    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes);
+    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais);
   });
   ligarFala();
   document.getElementById('btn-mandar-app').addEventListener('click', mandarApp);
   document.getElementById('btn-alerta').addEventListener('click', () => compartilharAlerta().catch(e => console.error(e)));
-  document.getElementById('btn-salvar-contatos').addEventListener('click', salvarContatos);
+  document.getElementById('btn-salvar-contato').addEventListener('click', salvarContato);
+  // Perfil do Jerildo no rodapé: app do Instagram se tiver; senão o canal do YouTube (se configurado).
+  document.getElementById('link-ig').addEventListener('click', ev => {
+    const yt = REGRAS && REGRAS.canalYoutube;
+    if (!linkOk(yt)) return; // sem canal configurado: abre o link normal do Instagram
+    ev.preventDefault();
+    abrirVideo(ev.currentTarget.href, yt);
+  });
   document.getElementById('btn-de-novo').addEventListener('click', () => {
     if (ultimaVerificacao === 'tela-mensagem') document.getElementById('texto-msg').value = '';
     if (ultimaVerificacao === 'tela-print') { document.getElementById('texto-print').value = ''; document.getElementById('print-texto-box').hidden = true; document.getElementById('print-miniatura').hidden = true; }

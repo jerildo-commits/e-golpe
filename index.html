@@ -13,6 +13,7 @@
 </head>
 <body>
   <header class="topo">
+    <button id="btn-topo-inicio" class="topo-inicio" data-ir="tela-inicio" hidden>🏠 Início</button>
     <h1 class="nome-app">É Golpe?</h1>
     <p class="sub">Confira antes de cair num golpe</p>
   </header>
@@ -21,69 +22,81 @@
   <main>
     <!-- TELA INICIAL -->
     <section id="tela-inicio" class="tela">
-      <p class="pergunta">O que aconteceu?</p>
+      <!-- Golpe da semana em destaque (preenchido pelo app.js) -->
+      <div id="destaque-semana" class="destaque" hidden></div>
+
+      <p class="pergunta">O que aconteceu com você?</p>
       <button class="btn grande" data-ir="tela-mensagem">💬 Recebi uma mensagem estranha</button>
-      <button class="btn grande" data-ir="tela-print">📷 Tenho um print da mensagem</button>
+      <button class="btn grande" data-ir="tela-print">📷 Tenho uma foto da tela da mensagem</button>
       <button class="btn grande" data-ir="tela-video">🎬 Vi um vídeo suspeito</button>
-      <button class="btn secundario" data-ir="tela-semana">📢 Golpes da semana</button>
       <button class="btn secundario" data-ir="tela-contatos">👨‍👩‍👧 Pessoas de confiança</button>
     </section>
 
     <!-- MENSAGEM -->
     <section id="tela-mensagem" class="tela" hidden>
       <h2>Recebi uma mensagem estranha</h2>
-      <label for="texto-msg" class="rotulo">Cole aqui a mensagem que você recebeu:</label>
+      <ol class="passos">
+        <li>No WhatsApp, <strong>segure o dedo</strong> em cima da mensagem e toque em <strong>Copiar</strong>.</li>
+        <li>Volte aqui e toque em <strong>📋 Colar</strong>.</li>
+      </ol>
       <div class="colar-limpar">
         <button class="btn colar" data-colar="texto-msg">📋 Colar</button>
         <button class="btn limpar" data-limpar="texto-msg">🗑️ Apagar</button>
       </div>
       <p class="aviso-campo" id="colar-aviso-texto-msg" role="status" hidden></p>
-      <textarea id="texto-msg" rows="7" placeholder="Toque aqui e escolha &quot;Colar&quot;"></textarea>
-      <button class="btn grande" id="btn-falar" hidden>🎤 Falar a mensagem</button>
+      <label for="texto-msg" class="rotulo">A mensagem que você recebeu:</label>
+      <textarea id="texto-msg" rows="6" placeholder="A mensagem aparece aqui"></textarea>
+      <button class="btn grande" id="btn-falar" hidden>🎤 Ou fale a mensagem em voz alta</button>
       <p id="falar-status" class="rotulo" role="status" hidden></p>
       <p class="erro" id="erro-texto-msg" role="alert" hidden></p>
-      <button class="btn grande verde" id="btn-verificar">✅ Verificar</button>
-      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+      <button class="btn grande verde" id="btn-verificar">✅ Ver se é golpe</button>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
-    <!-- PRINT (etapa 2: lê o texto da foto no próprio aparelho) -->
+    <!-- PRINT (lê o texto da foto no próprio aparelho) -->
     <section id="tela-print" class="tela" hidden>
-      <h2>Tenho um print da mensagem</h2>
-      <p class="rotulo">Escolha o print (foto da tela) da mensagem. O app lê aqui no seu celular e não envia para ninguém.</p>
-      <label class="btn grande" for="foto-print">🖼️ Escolher da galeria</label>
+      <h2>Tenho uma foto da tela</h2>
+      <p class="rotulo">É a foto da tela do celular, também chamada de <strong>print</strong>. O app lê a mensagem aqui mesmo e não manda para ninguém.</p>
+      <label class="btn grande" for="foto-print">🖼️ Escolher a foto na galeria</label>
       <input type="file" id="foto-print" accept="image/*" hidden>
-      <label class="btn grande" for="foto-camera">📸 Tirar foto de outra tela</label>
+      <label class="btn grande" for="foto-camera">📸 Tirar foto de outro celular</label>
       <input type="file" id="foto-camera" accept="image/*" capture="environment" hidden>
-      <img id="print-miniatura" class="miniatura" alt="Print escolhido" hidden>
+      <img id="print-miniatura" class="miniatura" alt="Foto escolhida" hidden>
       <div id="print-lendo" class="aviso" hidden>
-        <p><strong>Lendo a mensagem…</strong></p>
+        <p><strong>Lendo a mensagem… espere um pouquinho.</strong></p>
         <progress id="print-progresso" max="100" value="0"></progress>
         <p id="print-etapa"></p>
       </div>
       <p id="print-erro" class="erro" hidden></p>
       <div id="print-texto-box" hidden>
-        <label for="texto-print" class="rotulo">Confira se o texto está certo:</label>
-        <textarea id="texto-print" rows="7"></textarea>
+        <label for="texto-print" class="rotulo">Foi isto que o app leu. Se tiver alguma palavra errada, pode corrigir:</label>
+        <textarea id="texto-print" rows="6"></textarea>
         <p class="erro" id="erro-texto-print" role="alert" hidden></p>
-        <button class="btn grande verde" id="btn-verificar-print">✅ Verificar</button>
+        <button class="btn grande verde" id="btn-verificar-print">✅ Ver se é golpe</button>
       </div>
-      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
     <!-- VÍDEO -->
     <section id="tela-video" class="tela" hidden>
       <h2>Vi um vídeo suspeito</h2>
       <div id="video-etapa-link">
-        <label for="texto-video" class="rotulo">Cole aqui o link do vídeo (no vídeo, toque em <strong>Compartilhar</strong> e depois em <strong>Copiar link</strong>):</label>
+        <p class="progresso">Passo 1 de 2</p>
+        <p class="rotulo">Se puder, traga o endereço do vídeo (o <strong>link</strong>):</p>
+        <ol class="passos">
+          <li>No vídeo, toque em <strong>Compartilhar</strong> (a setinha ➤).</li>
+          <li>Toque em <strong>Copiar link</strong>.</li>
+          <li>Volte aqui e toque em <strong>📋 Colar</strong>.</li>
+        </ol>
         <div class="colar-limpar">
           <button class="btn colar" data-colar="texto-video">📋 Colar</button>
           <button class="btn limpar" data-limpar="texto-video">🗑️ Apagar</button>
         </div>
         <p class="aviso-campo" id="colar-aviso-texto-video" role="status" hidden></p>
-        <textarea id="texto-video" rows="3" placeholder="Toque aqui e escolha &quot;Colar&quot;"></textarea>
+        <textarea id="texto-video" rows="3" placeholder="O link aparece aqui" aria-label="Link do vídeo"></textarea>
         <p class="erro" id="erro-texto-video" role="alert" hidden></p>
         <button class="btn grande verde" id="btn-video-continuar">➡️ Continuar</button>
-        <button class="btn secundario" id="btn-video-sem-link">Não tenho o link, ir para as perguntas</button>
+        <button class="btn secundario" id="btn-video-sem-link">Não sei pegar o link. Pular esta parte</button>
       </div>
       <div id="video-etapa-perguntas" hidden>
         <p id="video-recebido" class="aviso" hidden></p>
@@ -96,7 +109,7 @@
         </div>
         <button class="btn secundario" id="btn-video-anterior" hidden>⬅ Voltar uma pergunta</button>
       </div>
-      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
     <!-- RESULTADO -->
@@ -106,40 +119,66 @@
         <h2 class="res-titulo" id="res-titulo"></h2>
         <p class="res-resumo" id="res-resumo"></p>
       </div>
+      <p id="res-principal" class="acao-principal"></p>
       <button class="btn grande ouvir" id="btn-ouvir">🔊 Ouvir o resultado</button>
-      <h3>O que fazer:</h3>
-      <ul id="res-fazer" class="lista fazer"></ul>
       <div id="res-contatos" hidden></div>
-      <h3>Por quê?</h3>
+      <div id="res-video-jerildo" hidden></div>
+      <div id="res-fazer-box">
+        <h3>O que mais fazer:</h3>
+        <ul id="res-fazer" class="lista fazer"></ul>
+      </div>
+      <h3>Por que o app achou isso?</h3>
       <ul id="res-motivos" class="lista"></ul>
       <div id="res-dica" class="dica" hidden></div>
       <div id="res-alerta" class="alerta-box" hidden>
         <h3>Avise sua família:</h3>
-        <p class="rotulo">Cria uma imagem de alerta para mandar no grupo. A sua mensagem não vai junto.</p>
+        <p class="rotulo">Cria uma imagem de alerta para mandar no grupo da família. A sua mensagem não vai junto.</p>
         <button class="btn grande alerta" id="btn-alerta">⚠️ Avisar a família sobre este golpe</button>
         <p id="alerta-aviso" class="rotulo" hidden></p>
         <img id="alerta-previa" class="alerta-previa" alt="Imagem de alerta para compartilhar" hidden>
       </div>
       <button class="btn grande" id="btn-de-novo">🔁 Verificar outra</button>
-      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
     <!-- GOLPES DA SEMANA -->
     <section id="tela-semana" class="tela" hidden>
-      <h2>Golpes da semana</h2>
-      <p>Os golpes que mais estão aparecendo. Fique de olho!</p>
+      <h2>🔥 Golpes da semana</h2>
+      <p>Os golpes que mais estão aparecendo agora. O Jerildo explica cada um.</p>
       <div id="lista-semana"></div>
-      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
-    <!-- PESSOAS DE CONFIANÇA (etapa 4) -->
+    <!-- PESSOAS DE CONFIANÇA -->
     <section id="tela-contatos" class="tela" hidden>
       <h2>Pessoas de confiança</h2>
-      <p>Cadastre até 3 pessoas para perguntar antes de cair num golpe. Fica salvo só neste celular.</p>
+      <p>São as pessoas que você chama quando fica na dúvida: filho, neto, amigo. Com um toque, o app manda a mensagem suspeita para elas no WhatsApp. Fica salvo só neste celular.</p>
+      <p id="contatos-ok" class="ok" role="status" hidden></p>
       <div id="lista-contatos"></div>
-      <button class="btn grande verde" id="btn-salvar-contatos">💾 Salvar</button>
-      <p id="contatos-aviso" class="rotulo" hidden></p>
-      <button class="btn secundario" data-ir="tela-inicio">⬅ Voltar ao início</button>
+      <div id="form-contato" class="contato-form">
+        <h3 id="form-contato-titulo">Cadastrar uma pessoa</h3>
+        <label class="rotulo" for="ct-nome">Nome da pessoa:</label>
+        <input id="ct-nome" type="text" autocomplete="off" placeholder="Ex.: Ana (filha)">
+        <label class="rotulo" for="ct-tel">WhatsApp dela, com DDD:</label>
+        <input id="ct-tel" type="tel" inputmode="numeric" placeholder="Ex.: 11 98765-4321">
+        <p id="contatos-aviso" class="erro" role="alert" hidden></p>
+        <button class="btn grande verde" id="btn-salvar-contato">💾 Salvar esta pessoa</button>
+      </div>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
+    </section>
+
+    <!-- SOBRE O APP -->
+    <section id="tela-sobre" class="tela" hidden>
+      <h2>Sobre o app</h2>
+      <p>O <strong class="nome-app">É Golpe?</strong> é grátis e não pede cadastro.</p>
+      <p>Ele não guarda nem envia o que você verifica: tudo fica no seu celular.</p>
+      <p>O app ajuda, mas pode errar. Na dúvida, <strong>não mande dinheiro</strong> e fale com alguém de confiança.</p>
+      <div class="versao">
+        <p id="versao-info"></p>
+        <button class="btn secundario" id="btn-checar-versao">🔎 Ver se o app está atualizado</button>
+        <p id="versao-status" role="status" hidden></p>
+      </div>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
     <p id="erro-regras" class="erro" hidden>Não consegui carregar a lista de golpes. Verifique a internet e abra o app de novo.</p>
@@ -147,14 +186,9 @@
 
   <footer class="rodape">
     <button class="btn secundario compartilhar" id="btn-mandar-app">📤 Mandar este app para alguém</button>
-    <p>Este app ajuda, mas não substitui o bom senso. Na dúvida, <strong>não mande dinheiro</strong> e fale com alguém de confiança.</p>
-    <p>Este app não guarda nem envia o que você verifica: tudo fica no seu celular.</p>
-    <div class="versao">
-      <p id="versao-info"></p>
-      <button class="btn-link" id="btn-checar-versao">🔎 Verificar se está atualizado</button>
-      <p id="versao-status" role="status" hidden></p>
-    </div>
-    <p class="autor">Feito pelo Jerildo · <a id="link-ig" href="https://www.instagram.com/jerildooficial/" target="_blank" rel="noopener">dicas contra golpes no Instagram @jerildooficial</a></p>
+    <p class="autor">Feito pelo Jerildo · <a id="link-ig" href="https://www.instagram.com/jerildooficial/" target="_blank" rel="noopener">Instagram @jerildooficial</a></p>
+    <p id="aviso-offline" class="aviso-offline" hidden>⚠️ Sem internet: usando a última lista de golpes salva.</p>
+    <button class="btn-link" data-ir="tela-sobre">ℹ️ Sobre o app</button>
   </footer>
 
   <script src="app.js"></script>

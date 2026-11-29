@@ -288,3 +288,94 @@ a.btn { text-decoration: none; }
   .btn { transition: none; }
   .btn:active { transform: none; }
 }
+
+/* ---------- v12: golpe da semana em destaque, ação principal, idosos ---------- */
+/* Botão "Início" fixo no topo, sempre no mesmo lugar */
+.topo { position: relative; }
+.topo-inicio {
+  position: absolute; top: 12px; left: 12px;
+  font: inherit; font-size: 0.95rem; font-weight: 800;
+  color: var(--azul); background: #fff; border: none; border-radius: 14px;
+  padding: 10px 14px; min-height: 52px; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+.topo-inicio[hidden] { display: none; }
+.topo-inicio:focus-visible { outline: 5px solid #ff9800; outline-offset: 3px; }
+/* com o botão no topo, o nome desce um pouco para não encostar nele em celular estreito */
+body:has(.topo-inicio:not([hidden])) .topo h1 { margin-top: 52px; }
+
+/* Cartão de destaque: Golpe da semana */
+.destaque {
+  background: linear-gradient(135deg, #b3001e 0%, #e0213f 55%, #ff6a00 100%);
+  color: #fff;
+  border-radius: 22px;
+  padding: 16px 16px 4px;
+  margin: 0 0 22px;
+  box-shadow: 0 6px 18px rgba(179, 0, 30, 0.35);
+}
+.destaque[hidden] { display: none; }
+.destaque-etiqueta { margin: 0 0 4px; font-size: 0.95rem; font-weight: 900; letter-spacing: 1px; }
+.destaque .destaque-titulo { color: #fff; font-size: 1.45rem; margin: 0 0 8px; line-height: 1.2; }
+.destaque-defesa { margin: 0 0 14px; font-weight: 700; }
+.destaque .btn.video {
+  background: #fff; color: #b3001e; box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  font-size: 1.25rem; min-height: 80px; margin-bottom: 6px;
+}
+.destaque .lembrete-voltar { color: #fff; opacity: 0.95; }
+.btn.destaque-todos {
+  background: rgba(255,255,255,0.18); color: #fff; border: 2px solid rgba(255,255,255,0.7);
+  box-shadow: none; justify-content: center; min-height: 60px; font-size: 1rem; margin-top: 8px;
+}
+.selo-novo {
+  display: inline-block; background: #ffd60a; color: #4a2c00;
+  font-size: 0.8rem; font-weight: 900; padding: 2px 10px; border-radius: 999px; vertical-align: middle;
+}
+.lembrete-voltar { margin: 0 0 14px; font-size: 0.95rem; font-weight: 600; color: var(--texto-suave); text-align: center; }
+.btn.video { justify-content: center; }
+
+/* Resultado: a ação principal, grande e sozinha */
+.acao-principal {
+  font-size: 1.3rem; font-weight: 800; line-height: 1.35;
+  padding: 16px 18px; border-radius: 18px; margin: 0 0 16px;
+  border: 3px solid currentColor;
+}
+.acao-principal.golpe { background: var(--vermelho-fundo); color: var(--vermelho); }
+.acao-principal.suspeito { background: var(--amarelo-fundo); color: #5c4400; }
+.acao-principal.normal { background: var(--verde-fundo); color: var(--verde); }
+.video-jerildo { background: #f7ecfb; border: 2px solid #c13584; border-radius: 18px; padding: 8px 16px 4px; margin: 18px 0; }
+#res-fazer-box[hidden], .video-jerildo[hidden] { display: none; }
+
+/* Passo a passo numerado */
+.passos { margin: 0 0 16px; padding-left: 1.4em; }
+.passos li { margin-bottom: 8px; }
+
+/* Pessoas de confiança: uma por vez */
+.contato-salvo {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--verde-fundo); border: 2px solid #b8e6c8; border-radius: 16px;
+  padding: 10px 12px; margin-bottom: 12px;
+}
+.contato-salvo p { margin: 0; flex: 1; overflow-wrap: anywhere; }
+.contato-salvo .btn.limpar { width: auto; margin: 0; min-height: 56px; flex: 0 0 auto; }
+.contato-form[hidden] { display: none; }
+.ok { background: var(--verde-fundo); color: var(--verde); font-weight: 700; border-radius: 12px; padding: 10px 14px; }
+.ok[hidden] { display: none; }
+
+/* Rodapé mais limpo */
+.rodape .autor { font-size: 1rem; }
+.aviso-offline { color: var(--amarelo); font-weight: 700; }
+.aviso-offline[hidden] { display: none; }
+#tela-sobre .versao { margin: 18px 0; padding: 12px; background: var(--fundo); border-radius: 14px; }
+/* destaque compacto: chama atenção sem esconder os botões principais */
+#tela-inicio .destaque .btn.video {
+  background: #fff; color: #b3001e; border: none; box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  justify-content: center; min-height: 72px; font-size: 1.2rem;
+}
+#tela-inicio .destaque .btn.video::after { content: none; }
+.destaque .destaque-defesa { display: none; }
+.destaque .destaque-titulo { font-size: 1.35rem; margin-bottom: 12px; }
+.destaque .lembrete-voltar { font-size: 0.85rem; margin-bottom: 4px; }
+.btn.destaque-todos {
+  background: none; border: none; text-decoration: underline; min-height: 52px;
+  padding: 6px; margin: 0 0 4px; font-size: 1rem;
+}

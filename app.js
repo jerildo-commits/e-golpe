@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 13;
+const VERSAO_APP = 14;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -401,14 +401,55 @@ function analisarVideo(respostas, texto) {
   return { nivel, pontos, motivos, fazer: [...new Set(fazer)], nomes: [...new Set(nomes)], plataforma: t.plataforma };
 }
 
-// Junta o que o celular mandou pelo botão Compartilhar (título, texto, link).
-function lerCompartilhado() {
-  const q = new URLSearchParams(location.search);
-  if (!['title', 'text', 'url'].some(k => q.has(k))) return '';
-  const partes = [q.get('title'), q.get('text'), q.get('url')].map(s => (s || '').trim()).filter(Boolean);
-  // Tira os dados da barra de endereço: se recarregar, não repete, e o link não fica salvo no histórico.
-  history.replaceState(null, '', location.pathname);
+// ---------- botão Compartilhar do celular ----------
+// Novo (v14): chega por POST, o sw.js guarda texto e foto no cache e abre "?compartilhado=1".
+// Antigo (celulares que ainda têm o manifest velho): chega na barra de endereço (?title=&text=&url=).
+function juntarPartes(o) {
+  const partes = [o.title, o.text, o.url].map(s => (s || '').trim()).filter(Boolean);
   return [...new Set(partes)].join('\n');
+}
+
+async function lerCompartilhado() {
+  const q = new URLSearchParams(location.search);
+  let texto = '', imagem = null;
+  if (q.has('compartilhado') && 'caches' in window) {
+    try {
+      const cache = await caches.open('golpe-compartilhado');
+      const rt = await cache.match('texto');
+      if (rt) texto = juntarPartes(await rt.json());
+      const ri = await cache.match('imagem');
+      if (ri) { const b = await ri.blob(); imagem = new File([b], 'compartilhada', { type: b.type || 'image/png' }); }
+      await cache.delete('texto'); await cache.delete('imagem'); // não guarda nada do que a pessoa mandou
+    } catch (e) { console.warn(e); }
+  } else if (['title', 'text', 'url'].some(k => q.has(k))) {
+    texto = juntarPartes({ title: q.get('title'), text: q.get('text'), url: q.get('url') });
+  } else {
+    return null;
+  }
+  // Tira os dados da barra de endereço: se recarregar, não repete, e nada fica no histórico.
+  history.replaceState(null, '', location.pathname);
+  return { texto, imagem };
+}
+
+// Decide para onde vai o que foi compartilhado.
+function abrirCompartilhado(c) {
+  if (!c) return;
+  if (c.imagem) {                          // foto ou print → lê a foto (a pessoa confere o texto)
+    ultimaVerificacao = 'tela-print';
+    mostrarTela('tela-print');
+    processarFoto(c.imagem);
+    return;
+  }
+  if (!c.texto) return;
+  const links = acharLinks(c.texto);
+  if (links.some(l => plataformaDe(l))) {  // link de Instagram, TikTok, YouTube… → perguntas do vídeo
+    videoTexto = c.texto; ultimaVerificacao = 'tela-video'; mostrarTela('tela-video');
+    return;
+  }
+  // mensagem (do WhatsApp, SMS, e-mail…) → já mostra o resultado
+  mostrarTela('tela-mensagem');
+  document.getElementById('texto-msg').value = c.texto;
+  document.getElementById('btn-verificar').click();
 }
 
 // ---------- golpes da semana ----------
@@ -782,6 +823,11 @@ function erroPrint(msg) {
 async function aoEscolherFoto(ev) {
   const arq = ev.target.files && ev.target.files[0];
   if (!arq) return;
+  try { await processarFoto(arq); } finally { ev.target.value = ''; }
+}
+
+// Lê a foto (escolhida na galeria, tirada na hora ou recebida pelo Compartilhar).
+async function processarFoto(arq) {
   const mini = document.getElementById('print-miniatura');
   mini.src = URL.createObjectURL(arq); mini.hidden = false;
   erroPrint('');
@@ -803,7 +849,7 @@ async function aoEscolherFoto(ev) {
     erroPrint(e.message === 'download'
       ? 'Não consegui baixar o leitor de print. Verifique a internet e tente de novo.'
       : 'Não consegui ler essa imagem. Tente outra foto, ou copie e cole a mensagem.');
-  } finally { ev.target.value = ''; }
+  }
 }
 
 // ---------- etapa 2: falar a mensagem (reconhecimento de voz do navegador) ----------
@@ -1017,8 +1063,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     montarSemana();
     mostrarVersao();
     // Veio pelo botão Compartilhar de outro app (Instagram, TikTok, WhatsApp...)?
-    const compartilhado = lerCompartilhado();
-    if (compartilhado) { videoTexto = compartilhado; ultimaVerificacao = 'tela-video'; mostrarTela('tela-video'); }
+    abrirCompartilhado(await lerCompartilhado());
   } catch (e) {
     console.error(e);
     document.getElementById('erro-regras').hidden = false;

@@ -1,6 +1,6 @@
 // Service worker do app. Ao mudar html/css/js, suba a VERSAO para os celulares baixarem o novo.
 // Ao mudar aqui, mude também VERSAO_APP no app.js (mesmo número).
-const VERSAO = 'v13';
+const VERSAO = 'v14';
 const CACHE_APP = 'golpe-app-' + VERSAO;
 const CACHE_EXTRA = 'golpe-extra'; // Tesseract e dados de idioma (não precisa limpar a cada versão)
 
@@ -30,10 +30,34 @@ self.addEventListener('activate', e => {
   );
 });
 
+// Botão Compartilhar do celular (texto, link ou foto) chega aqui como POST.
+// O site do GitHub não aceita POST: o próprio service worker guarda o que veio e abre o app.
+const CACHE_COMPARTILHADO = 'golpe-compartilhado';
+
+async function receberCompartilhado(req) {
+  const destino = new URL('./?compartilhado=1', self.registration.scope).href;
+  try {
+    const dados = await req.formData();
+    const cache = await caches.open(CACHE_COMPARTILHADO);
+    await cache.delete('texto'); await cache.delete('imagem');
+    const texto = { title: dados.get('title') || '', text: dados.get('text') || '', url: dados.get('url') || '' };
+    await cache.put('texto', new Response(JSON.stringify(texto), { headers: { 'Content-Type': 'application/json' } }));
+    const img = dados.getAll('imagem').find(f => f && typeof f !== 'string' && f.size);
+    if (img) await cache.put('imagem', new Response(img, { headers: { 'Content-Type': img.type || 'image/png' } }));
+  } catch (err) {
+    console.warn('compartilhar:', err);
+  }
+  return Response.redirect(destino, 303);
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (req.method === 'POST' && url.origin === location.origin && url.pathname.endsWith('/compartilhar')) {
+    e.respondWith(receberCompartilhado(req));
+    return;
+  }
+  if (req.method !== 'GET') return;
 
   // Lista de golpes: rede primeiro, cache como reserva
   if (url.origin === location.origin && url.pathname.endsWith('/golpes.json')) {

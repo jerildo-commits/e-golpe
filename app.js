@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 14;
+const VERSAO_APP = 15;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -114,7 +114,7 @@ function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id; });
   // Botão "🏠 Início" no topo: sempre no mesmo lugar, em todas as telas menos no início.
   document.getElementById('btn-topo-inicio').hidden = id === 'tela-inicio';
-  // No início, "Mandar o app" já é um ladrilho: o botão do rodapé some ali para não repetir.
+  // No início, "Mandar o app" já tem botão próprio: o do rodapé some ali para não repetir.
   document.body.dataset.tela = id;
   if (id === 'tela-video') iniciarVideo();
   if (id === 'tela-contatos') montarFormContatos();
@@ -658,6 +658,36 @@ function linkWhats(contato) {
   return 'https://wa.me/55' + numeroWhats(contato.tel) + '?text=' + encodeURIComponent(msg);
 }
 
+// ---------- botão "Pedir ajuda" do início ----------
+// 0 pessoas → cadastro · 1 pessoa → WhatsApp dela direto · 2 ou mais → escolher para quem.
+const MSG_AJUDA = 'Recebi uma coisa estranha no celular e fiquei na dúvida se é golpe. Pode me ajudar?';
+
+function linkAjuda(contato) {
+  return 'https://wa.me/55' + numeroWhats(contato.tel) + '?text=' + encodeURIComponent('Oi ' + contato.nome + '! ' + MSG_AJUDA);
+}
+
+function pedirAjuda() {
+  const contatos = lerContatos();
+  if (!contatos.length) {
+    mostrarTela('tela-contatos');
+    const ok = document.getElementById('contatos-ok');
+    ok.textContent = 'Primeiro, cadastre quem vai te ajudar: um filho, neto ou amigo.';
+    ok.hidden = false;
+    return;
+  }
+  if (contatos.length === 1) { abrirFora(linkAjuda(contatos[0])); return; }
+  const box = document.getElementById('lista-ajuda');
+  box.innerHTML = '';
+  for (const c of contatos) {
+    const a = document.createElement('a');
+    a.className = 'btn grande whats';
+    a.href = linkAjuda(c); a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = '📲 ' + c.nome;
+    box.appendChild(a);
+  }
+  mostrarTela('tela-ajuda');
+}
+
 function montarBotoesContatos(nivel) {
   const box = document.getElementById('res-contatos');
   box.innerHTML = '';
@@ -1038,6 +1068,7 @@ function ligarBotoes() {
   document.getElementById('btn-alerta').addEventListener('click', () => compartilharAlerta().catch(e => console.error(e)));
   document.getElementById('btn-salvar-contato').addEventListener('click', salvarContato);
   document.getElementById('btn-ia').addEventListener('click', analisarComIA);
+  document.getElementById('btn-ajuda').addEventListener('click', pedirAjuda);
   // Perfil do Jerildo no rodapé: app do Instagram se tiver; senão o canal do YouTube (se configurado).
   document.getElementById('link-ig').addEventListener('click', ev => {
     const yt = REGRAS && REGRAS.canalYoutube;

@@ -85,6 +85,16 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+/* Atkinson Hyperlegible Next (Braille Institute, licença OFL): feita para quem tem baixa visão.
+   O arquivo fica dentro do app (funciona sem internet e não passa pelo Google). */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fontes/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* 131% = 21px no padrão, mas cresce junto se a pessoa aumentou a letra no celular */
 html { font-size: 131.25%; }
 
@@ -92,7 +102,8 @@ body {
   margin: 0;
   background: var(--fundo);
   color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-weight: 500; /* texto corrido mais leve; negrito forte fica para títulos e botões */
   line-height: 1.45;
   min-height: 100vh;
 }
@@ -208,49 +219,80 @@ label.btn { cursor: pointer; }
 .btn.colar { flex: 3; }
 .btn.limpar { flex: 2; white-space: nowrap; padding: 0 12px; background: var(--cartao); color: var(--texto); border: 2px solid var(--borda); }
 
-/* ---------- tela inicial: grade bento ---------- */
-.bento {
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 14px;
+/* ---------- v15: ícones desenhados em círculos ---------- */
+.circulo {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--c-fundo); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14);
 }
-.ladrilho {
-  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-  min-height: 132px; padding: 14px;
-  font: inherit; font-size: 1.05rem; font-weight: 700; line-height: 1.25; text-align: left;
-  color: var(--texto); background: var(--cartao);
-  border: 2px solid var(--borda); border-radius: 22px;
-  cursor: pointer; transition: transform 0.08s;
+.circulo svg { width: 62%; height: 62%; }
+.c-msg     { --c-fundo: #2F6BFF; --det: #2F6BFF; }
+.c-foto    { --c-fundo: #7C4DFF; --det: #7C4DFF; }
+.c-video   { --c-fundo: #F04438; --det: #F04438; }
+.c-alerta  { --c-fundo: #FFFFFF; --det: #B42318; }
+.c-pessoas { --c-fundo: #12B76A; --det: #12B76A; }
+.c-mandar  { --c-fundo: #F79009; --det: #F79009; }
+.c-branco  { --c-fundo: #FFFFFF; --det: #1D4ED8; }
+.c-ajuda   { --c-fundo: #FFFFFF; --det: #067647; }
+
+/* ---------- v15: início com um botão só ---------- */
+.verificar {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; min-height: 230px; margin: 0 0 12px; padding: 20px 16px;
+  font: inherit; font-size: 1.6rem; font-weight: 800; line-height: 1.15; text-align: center;
+  color: var(--acao-texto); background: var(--acao); border: none; border-radius: 26px; cursor: pointer;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .18);
 }
-.ladrilho:active { transform: scale(0.97); }
-.lad-icone { font-size: 2rem; line-height: 1; }
-.ladrilho.principal, .ladrilho.semana { grid-column: span 2; }
-.ladrilho.principal {
-  background: var(--acao); color: var(--acao-texto); border-color: var(--acao);
-  min-height: 150px; font-size: 1.3rem;
+.verificar:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, .18); }
+.verificar .circulo { width: 96px; height: 96px; }
+.verificar small { font-size: 1rem; font-weight: 600; }
+
+.faixa-ajuda, .faixa-semana {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  margin: 0 0 12px; padding: 10px 14px; min-height: 68px;
+  font: inherit; font-size: 1.15rem; font-weight: 800; line-height: 1.2; text-align: left;
+  border: none; border-radius: 18px; cursor: pointer;
 }
-.lad-acao {
-  align-self: flex-end;
-  background: var(--acao-texto); color: var(--acao);
-  font-size: 0.95rem; font-weight: 800; padding: 8px 16px; border-radius: 999px;
-}
-.ladrilho.principal .lad-texto { margin-top: -4px; }
-.ladrilho.semana {
-  flex-direction: row; align-items: center; gap: 12px; min-height: 96px;
-  background: var(--alerta); color: var(--alerta-texto); border-color: var(--alerta);
-}
-.ladrilho.semana .semana-textos { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.faixa-ajuda { color: var(--seguro-texto); background: var(--seguro); }
+.faixa-ajuda small { display: block; font-size: .85rem; font-weight: 500; }
+.faixa-ajuda .circulo { width: 48px; height: 48px; box-shadow: none; }
+.faixa-semana { color: var(--alerta-texto); background: var(--alerta); }
+.faixa-semana .circulo { width: 52px; height: 52px; }
+.faixa-semana .semana-textos { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .semana-titulo { font-size: 1.15rem; font-weight: 800; }
-.semana-ultimo { font-size: 0.9rem; font-weight: 600; }
+.semana-ultimo { font-size: 0.9rem; font-weight: 500; }
 .lad-seta { font-size: 2rem; line-height: 1; }
-.ladrilho.neutro { min-height: 112px; font-size: 1rem; background: var(--cartao-2); border-color: var(--cartao-2); }
-/* Letra grande no celular (ou tela estreita): uma coluna só, nada espremido */
-@container (max-width: 13em) {
-  .ladrilho, .ladrilho.principal, .ladrilho.semana { grid-column: 1 / -1; min-height: 0; }
+.faixa-ajuda:active, .faixa-semana:active, .pequeno:active, .opcao:active { transform: scale(0.98); }
+
+.pequenos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; container-type: inline-size; }
+.pequeno {
+  display: flex; align-items: center; gap: 8px; padding: 10px; min-height: 60px;
+  font: inherit; font-size: .95rem; font-weight: 700; line-height: 1.2; text-align: left;
+  color: var(--texto); background: var(--cartao-2); border: none; border-radius: 16px; cursor: pointer;
 }
-/* No início, "Mandar o app" já é ladrilho */
+.pequeno .circulo { width: 40px; height: 40px; box-shadow: none; }
+@container (max-width: 15em) { .pequeno { grid-column: 1 / -1; } }
+
+/* ---------- v15: "O que você recebeu?" ---------- */
+h2.centro { text-align: center; font-size: 1.45rem; margin: 4px 0 14px; }
+.opcoes { container-type: inline-size; }
+.opcao {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  min-height: 112px; margin: 0 0 12px; padding: 14px;
+  font: inherit; text-align: left; color: var(--texto);
+  background: var(--cartao); border: 3px solid var(--borda); border-radius: 22px; cursor: pointer;
+}
+.opcao .circulo { width: 72px; height: 72px; }
+.opcao-textos { min-width: 0; overflow-wrap: anywhere; }
+.opcao b { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.15; }
+.exemplo { display: block; font-size: .95rem; font-weight: 500; color: var(--texto-suave); margin-top: 4px; }
+.opcao .seta { margin-left: auto; font-size: 2rem; color: var(--texto-suave); }
+/* letra muito grande: ícone em cima, texto embaixo */
+@container (max-width: 14em) {
+  .opcao { flex-direction: column; align-items: flex-start; }
+  .opcao .seta { display: none; }
+}
+/* No início, "Mandar o app" já tem botão próprio */
 body[data-tela="tela-inicio"] .rodape .compartilhar { display: none; }
 
 .selo-novo {
@@ -404,11 +446,11 @@ progress { width: 100%; height: 22px; accent-color: var(--acao); }
 /* Menos movimento para quem pediu isso no celular */
 @media (prefers-reduced-motion: reduce) {
   .tela { animation: none; }
-  .btn, .ladrilho { transition: none; }
-  .btn:active, .ladrilho:active { transform: none; }
+  .btn { transition: none; }
+  .btn:active, .verificar:active, .faixa-ajuda:active, .faixa-semana:active, .pequeno:active, .opcao:active { transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ladrilho.semana .selo-novo { animation: pulsar 1.6s ease-in-out infinite; }
+  .faixa-semana .selo-novo { animation: pulsar 1.6s ease-in-out infinite; }
   @keyframes pulsar { 50% { transform: scale(1.12); } }
 }
 
@@ -419,16 +461,6 @@ progress { width: 100%; height: 22px; accent-color: var(--acao); }
 .topo .sub { margin-top: 2px; font-size: 0.85rem; }
 body:not([data-tela="tela-inicio"]) .topo h1 { margin-top: 50px; }
 
-#tela-inicio { padding: 14px 14px 4px; }
-#tela-inicio .pergunta { font-size: 1.1rem; margin: 0 0 10px; }
-.bento { gap: 8px; margin-bottom: 10px; }
-.ladrilho { min-height: 108px; padding: 12px; gap: 6px; }
-.lad-icone { font-size: 1.7rem; }
-.ladrilho.principal { min-height: 118px; font-size: 1.2rem; }
-.lad-acao { padding: 6px 14px; }
-.ladrilho.semana { min-height: 80px; padding: 10px 12px; }
-/* Pessoas de confiança e Mandar o app: ícone ao lado do texto, mais baixos */
-.ladrilho.neutro { flex-direction: row; align-items: center; min-height: 0; padding: 10px 12px; font-size: 0.95rem; }
-.ladrilho.neutro .lad-icone { font-size: 1.5rem; }
+#tela-inicio, #tela-escolha { padding: 16px 14px 8px; }
 /* o cartão branco fica por cima da barra azul (antes a barra cobria o "O que aconteceu?") */
 main { position: relative; }

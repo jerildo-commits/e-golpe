@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#14171F" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
   <title>É Golpe?</title>
+  <link rel="preload" href="fontes/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icone-192.png">
@@ -14,6 +15,19 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body data-tela="tela-inicio">
+  <!-- Ícones desenhados (iguais em todo celular, ao contrário dos emojis). --det = cor dos detalhes -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-lupa" viewBox="0 0 48 48"><circle cx="21" cy="21" r="13" fill="none" stroke="var(--det)" stroke-width="5"/><path d="M30.5 30.5l10 10" stroke="var(--det)" stroke-width="6" stroke-linecap="round"/><path d="M17.3 17.6a3.9 3.9 0 1 1 5.6 3.5c-1 .5-1.8 1.4-1.8 2.5v.6" fill="none" stroke="var(--det)" stroke-width="3" stroke-linecap="round"/><circle cx="21" cy="28" r="1.9" fill="var(--det)"/></symbol>
+      <symbol id="i-msg" viewBox="0 0 48 48"><path d="M24 6C13.5 6 5 13.2 5 22.2c0 5 2.6 9.4 6.7 12.4L10 42l8.4-4.2c1.8.4 3.7.6 5.6.6 10.5 0 19-7.2 19-16.2S34.5 6 24 6z" fill="#fff"/><path d="M19.5 18.5a4.6 4.6 0 1 1 6.6 4.1c-1.2.6-2.1 1.6-2.1 3V27" fill="none" stroke="var(--det)" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="32.4" r="2.3" fill="var(--det)"/></symbol>
+      <symbol id="i-foto" viewBox="0 0 48 48"><rect x="12" y="4" width="24" height="40" rx="5" fill="#fff"/><rect x="15.5" y="9" width="17" height="26" rx="2" fill="var(--det)" opacity=".25"/><circle cx="20.5" cy="15.5" r="2.6" fill="var(--det)"/><path d="M15.5 31l6-7 4 4.5 3-3 4 5.5v2.2a1.8 1.8 0 0 1-1.8 1.8H17.3a1.8 1.8 0 0 1-1.8-1.8z" fill="var(--det)"/><rect x="20" y="38.5" width="8" height="2.4" rx="1.2" fill="var(--det)" opacity=".5"/></symbol>
+      <symbol id="i-video" viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="30" rx="7" fill="#fff"/><path d="M20 17.5v13l11-6.5z" fill="var(--det)"/></symbol>
+      <symbol id="i-alerta" viewBox="0 0 48 48"><path d="M21 7.5L3.6 37.6A3.5 3.5 0 0 0 6.6 43h34.8a3.5 3.5 0 0 0 3-5.4L27 7.5a3.5 3.5 0 0 0-6 0z" fill="var(--det)"/><rect x="21.7" y="17" width="4.6" height="14" rx="2.3" fill="#fff"/><circle cx="24" cy="36.2" r="2.8" fill="#fff"/></symbol>
+      <symbol id="i-pessoas" viewBox="0 0 48 48"><circle cx="18" cy="16" r="7" fill="#fff"/><path d="M4 39c0-7.7 6.3-13 14-13s14 5.3 14 13v1H4z" fill="#fff"/><circle cx="33.5" cy="18" r="5.5" fill="#fff" opacity=".85"/><path d="M29 27.4c1.4-.6 3-.9 4.5-.9 6 0 10.5 4.2 10.5 10.2v1.3H34.5c-.3-4.5-2.3-8.1-5.5-10.6z" fill="#fff" opacity=".85"/></symbol>
+      <symbol id="i-mandar" viewBox="0 0 48 48"><path d="M10 22v16a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4V22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 30V6M15 14.5L24 5.5l9 9" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-fone" viewBox="0 0 48 48"><path d="M15.6 5.8l4.3 9.1a3 3 0 0 1-.8 3.6l-3.3 2.6a26 26 0 0 0 11.1 11.1l2.6-3.3a3 3 0 0 1 3.6-.8l9.1 4.3a3 3 0 0 1 1.6 3.4l-1.5 6.4a3 3 0 0 1-3.1 2.3C20.4 43.4 4.6 27.6 3.5 8.6A3 3 0 0 1 5.8 5.5l6.4-1.5a3 3 0 0 1 3.4 1.8z" fill="var(--det)"/></symbol>
+    </defs>
+  </svg>
   <header class="topo">
     <button id="btn-topo-inicio" class="topo-inicio" data-ir="tela-inicio" hidden>🏠 Início</button>
     <h1 class="nome-app">É Golpe?</h1>
@@ -22,42 +36,61 @@
   <button id="faixa-atualizar" class="faixa-atualizar" hidden>🔄 O app tem novidades. Toque aqui para atualizar.</button>
 
   <main>
-    <!-- TELA INICIAL -->
+    <!-- TELA INICIAL: um botão só para verificar (a escolha do tipo vem depois) -->
     <section id="tela-inicio" class="tela">
-      <p class="pergunta">O que aconteceu?</p>
-      <!-- Grade bento: o tamanho mostra o que é mais usado. Com letra grande, vira uma coluna só (style.css). -->
-      <div class="bento">
-        <button class="ladrilho principal" data-ir="tela-mensagem">
-          <span class="lad-icone" aria-hidden="true">💬</span>
-          <span class="lad-texto">Recebi uma mensagem estranha</span>
-          <span class="lad-acao" aria-hidden="true">Verificar ›</span>
+      <button class="verificar" data-ir="tela-escolha">
+        <span class="circulo c-branco"><svg aria-hidden="true"><use href="#i-lupa"/></svg></span>
+        Ver se é golpe
+        <small>Mensagem, foto ou vídeo</small>
+      </button>
+      <button class="faixa-ajuda" id="btn-ajuda">
+        <span class="circulo c-ajuda"><svg aria-hidden="true"><use href="#i-fone"/></svg></span>
+        <span>Pedir ajuda<small>Chama sua pessoa de confiança</small></span>
+      </button>
+      <!-- Golpes da semana: o nome do mais novo e o selo NOVO são preenchidos pelo app.js -->
+      <button class="faixa-semana" data-ir="tela-semana">
+        <span class="circulo c-alerta"><svg aria-hidden="true"><use href="#i-alerta"/></svg></span>
+        <span class="semana-textos">
+          <span class="semana-titulo">Golpes da semana <span id="semana-selo" class="selo-novo" hidden>NOVO</span></span>
+          <span id="semana-ultimo" class="semana-ultimo"></span>
+        </span>
+        <span class="lad-seta" aria-hidden="true">›</span>
+      </button>
+      <div class="pequenos">
+        <button class="pequeno" data-ir="tela-contatos"><span class="circulo c-pessoas"><svg aria-hidden="true"><use href="#i-pessoas"/></svg></span>Pessoas de confiança</button>
+        <button class="pequeno" id="btn-mandar-app-inicio"><span class="circulo c-mandar"><svg aria-hidden="true"><use href="#i-mandar"/></svg></span>Mandar o app</button>
+      </div>
+    </section>
+
+    <!-- O QUE VOCÊ RECEBEU? -->
+    <section id="tela-escolha" class="tela" hidden>
+      <h2 class="centro">O que você recebeu?</h2>
+      <div class="opcoes">
+        <button class="opcao" data-ir="tela-mensagem">
+          <span class="circulo c-msg"><svg aria-hidden="true"><use href="#i-msg"/></svg></span>
+          <span class="opcao-textos"><b>Uma mensagem</b><span class="exemplo">No WhatsApp, SMS ou e-mail</span></span>
+          <span class="seta" aria-hidden="true">›</span>
         </button>
-        <button class="ladrilho" data-ir="tela-print">
-          <span class="lad-icone" aria-hidden="true">📷</span>
-          <span class="lad-texto">Tenho a foto da tela</span>
+        <button class="opcao" data-ir="tela-print">
+          <span class="circulo c-foto"><svg aria-hidden="true"><use href="#i-foto"/></svg></span>
+          <span class="opcao-textos"><b>Uma foto ou print</b><span class="exemplo">A foto da tela do celular</span></span>
+          <span class="seta" aria-hidden="true">›</span>
         </button>
-        <button class="ladrilho" data-ir="tela-video">
-          <span class="lad-icone" aria-hidden="true">🎬</span>
-          <span class="lad-texto">Vi um vídeo suspeito</span>
-        </button>
-        <!-- Golpes da semana: o nome do mais novo e o selo NOVO são preenchidos pelo app.js -->
-        <button class="ladrilho semana" data-ir="tela-semana">
-          <span class="lad-icone" aria-hidden="true">🔥</span>
-          <span class="semana-textos">
-            <span class="semana-titulo">Golpes da semana <span id="semana-selo" class="selo-novo" hidden>NOVO</span></span>
-            <span id="semana-ultimo" class="semana-ultimo"></span>
-          </span>
-          <span class="lad-seta" aria-hidden="true">›</span>
-        </button>
-        <button class="ladrilho neutro" data-ir="tela-contatos">
-          <span class="lad-icone" aria-hidden="true">👨‍👩‍👧</span>
-          <span class="lad-texto">Pessoas de confiança</span>
-        </button>
-        <button class="ladrilho neutro" id="btn-mandar-app-inicio">
-          <span class="lad-icone" aria-hidden="true">📤</span>
-          <span class="lad-texto">Mandar o app</span>
+        <button class="opcao" data-ir="tela-video">
+          <span class="circulo c-video"><svg aria-hidden="true"><use href="#i-video"/></svg></span>
+          <span class="opcao-textos"><b>Um vídeo</b><span class="exemplo">No Instagram, TikTok, YouTube…</span></span>
+          <span class="seta" aria-hidden="true">›</span>
         </button>
       </div>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
+    </section>
+
+    <!-- PEDIR AJUDA (quando há mais de uma pessoa de confiança) -->
+    <section id="tela-ajuda" class="tela" hidden>
+      <h2>Para quem pedir ajuda?</h2>
+      <p>Toque no nome. O WhatsApp abre com a mensagem pronta, é só enviar.</p>
+      <div id="lista-ajuda"></div>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
     <!-- MENSAGEM -->

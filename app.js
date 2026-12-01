@@ -1,16 +1,21 @@
-// É Golpe? — etapas 1 e 2. Tudo roda no aparelho: sem servidor, sem IA, sem custo.
+// É Golpe? — a verificação por regras roda no aparelho, sem servidor e sem custo.
+// Opcional: nos casos 🟡, a pessoa pode pedir uma análise com IA (Groq, via Cloudflare Worker; ver URL_IA).
 'use strict';
 
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 12;
+const VERSAO_APP = 13;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
 const URL_APP = 'https://jerildo-commits.github.io/e-golpe/';
 const PERFIL_IG = '@jerildooficial';
 const MSG_MANDAR_APP = 'Instala o app ' + NOME_APP + ' no seu celular: ele avisa se uma mensagem é golpe. É grátis e não pede cadastro.\n' + URL_APP;
+// Endereço do intermediário da IA (Cloudflare Worker). Vazio = sem IA: o app usa só as regras.
+// Ex.: 'https://e-golpe-ia.SEU-NOME.workers.dev'
+const URL_IA = 'https://e-golpe.jerildothome.workers.dev/';
+const TEMPO_IA_MS = 20000;
 
 let REGRAS = null;
 let ultimaVerificacao = 'tela-mensagem';
@@ -124,7 +129,7 @@ const ICONES = { golpe: '🔴', suspeito: '🟡', normal: '🟢' };
 let ultimoResultado = null;
 
 function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais) {
-  ultimoResultado = { nivel, motivos, fazer, nomes: nomes || [] };
+  ultimoResultado = { nivel, motivos, fazer, nomes: nomes || [], sinais: sinais || [] };
   const r = REGRAS.respostas[nivel];
   const caixa = document.getElementById('resultado-caixa');
   caixa.className = 'resultado ' + nivel;
@@ -150,6 +155,7 @@ function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais) {
   else { elDica.hidden = true; elDica.textContent = ''; }
 
   montarBotoesContatos(nivel);
+  montarCaixaIA(nivel);
   document.getElementById('res-alerta').hidden = nivel === 'normal';
   document.getElementById('alerta-aviso').hidden = true;
   document.getElementById('alerta-previa').hidden = true;
@@ -165,6 +171,89 @@ function preencherLista(id, itens) {
 
 function escaparHtml(s) {
   return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+// ---------- análise completa com IA (só nos casos 🟡, só se a pessoa tocar) ----------
+// O texto sai do celular SEM telefone, CPF, e-mail, cartão e números longos.
+// Se a IA não responder (sem internet, limite do dia, erro), o resultado das regras continua valendo.
+let textoParaIA = '';          // mensagem da última verificação (vazio no vídeo)
+let estadoIA = null;           // null | { nivel, motivo, fazer, sinal } depois que a IA respondeu
+
+function limparDados(texto) {
+  return String(texto || '')
+    // links: fica só o endereço do site (o resto pode ter códigos pessoais)
+    .replace(/\b(?:https?:\/\/|www\.)[^\s]+/gi, l => hostDe(l) + '/…')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[e-mail]')
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, '[chave pix]')
+    .replace(/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, '[CNPJ]')
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[CPF]')
+    .replace(/\b(?:\d{4}[ .-]?){3}\d{1,4}\b/g, '[cartão]')
+    .replace(/(?:\+?55[\s.-]?)?\(?\b\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/g, '[telefone]')
+    .replace(/\b9?\d{4}[\s.-]\d{4}\b/g, '[telefone]')
+    .replace(/\b\d{6,}\b/g, '[número]');
+}
+
+function montarCaixaIA(nivel) {
+  const box = document.getElementById('res-ia');
+  const pode = URL_IA && textoParaIA && (nivel === 'suspeito' || estadoIA);
+  box.hidden = !pode;
+  if (!pode) return;
+  const titulo = document.getElementById('ia-titulo');
+  const texto = document.getElementById('ia-texto');
+  const btn = document.getElementById('btn-ia');
+  if (estadoIA) {
+    box.className = 'ia-box feita';
+    titulo.textContent = '🤖 Análise completa feita';
+    texto.textContent = estadoIA.nivel === 'golpe' ? 'A análise completa achou sinais claros de golpe.'
+      : estadoIA.nivel === 'suspeito' ? 'A análise completa também achou motivos para desconfiar.'
+      : 'A análise completa achou que talvez não seja golpe. Mesmo assim, confirme antes de mandar dinheiro ou dados.';
+    btn.hidden = true;
+    return;
+  }
+  box.className = 'ia-box';
+  titulo.textContent = '🤖 Quer uma análise mais completa?';
+  texto.textContent = 'Uma inteligência artificial lê a mensagem e dá uma segunda opinião. Seus números de telefone, CPF e e-mail são apagados antes de enviar.';
+  btn.hidden = false; btn.disabled = false;
+  btn.textContent = '🤖 Sim, analisar melhor';
+}
+
+async function analisarComIA() {
+  const btn = document.getElementById('btn-ia');
+  const texto = document.getElementById('ia-texto');
+  if (!navigator.onLine) { texto.textContent = 'Sem internet agora. O resultado acima continua valendo.'; return; }
+  btn.disabled = true;
+  btn.textContent = '⏳ Analisando… espere um pouquinho';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TEMPO_IA_MS);
+  try {
+    const resp = await fetch(URL_IA, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texto: limparDados(textoParaIA).slice(0, 2000) }),
+      signal: ctrl.signal,
+    });
+    const r = await resp.json().catch(() => ({}));
+    if (!resp.ok || !['golpe', 'suspeito', 'normal'].includes(r.nivel) || !r.motivo) throw new Error(r.erro || ('HTTP ' + resp.status));
+    aplicarIA(r);
+  } catch (e) {
+    console.warn('IA:', e);
+    btn.hidden = true;
+    texto.textContent = 'Não deu para fazer a análise completa agora. O resultado acima continua valendo.';
+  } finally { clearTimeout(timer); }
+}
+
+// A IA pode SUBIR para 🔴 ou manter 🟡. Nunca desce para 🟢: errar para o lado do cuidado é mais seguro.
+function aplicarIA(r) {
+  const antes = ultimoResultado;
+  estadoIA = r;
+  const nivel = r.nivel === 'golpe' ? 'golpe' : 'suspeito';
+  const sinalIA = (REGRAS.sinais.find(s => s.id === r.sinal) || {});
+  const nomeIA = sinalIA.nome || (r.sinal === 'link' ? 'Link estranho' : '');
+  const motivos = ['🤖 ' + r.motivo, ...antes.motivos.filter(m => m !== '🤖 ' + r.motivo)];
+  const fazer = [r.fazer, ...antes.fazer].filter(Boolean);
+  const nomes = [...new Set([nomeIA, ...antes.nomes].filter(Boolean))];
+  const sinais = [...new Set([r.sinal, ...(antes.sinais || [])].filter(Boolean))];
+  mostrarResultado(nivel, motivos, fazer, null, nomes, sinais);
 }
 
 // ---------- voz (grátis, do próprio navegador) ----------
@@ -292,6 +381,7 @@ function responderVideo(sim) {
   // Para "Perguntar para [nome]": diz de onde é o vídeo, mas NUNCA manda o link do golpe adiante.
   textoSuspeito = 'Vi um vídeo ' + (r.plataforma ? 'no ' + r.plataforma : 'na internet') + '.';
   videoTexto = '';
+  textoParaIA = ''; estadoIA = null; // vídeo: só perguntas SIM/NÃO, não vai para a IA
   mostrarResultado(r.nivel, r.motivos, r.fazer, REGRAS.video.dica, r.nomes);
 }
 
@@ -870,6 +960,7 @@ function ligarBotoes() {
     if (!texto.trim()) { erroCampo('texto-msg', 'A caixa está vazia. Toque em "📋 Colar"' + (document.getElementById('btn-falar').hidden ? '.' : ' ou fale a mensagem.')); return; }
     ultimaVerificacao = 'tela-mensagem';
     textoSuspeito = texto;
+    textoParaIA = texto; estadoIA = null;
     const r = analisarMensagem(texto);
     mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais);
   });
@@ -891,6 +982,7 @@ function ligarBotoes() {
     if (!texto.trim()) { erroCampo('texto-print', 'A caixa está vazia. Escolha outro print ou escreva a mensagem.'); return; }
     ultimaVerificacao = 'tela-print';
     textoSuspeito = texto;
+    textoParaIA = texto; estadoIA = null;
     const r = analisarMensagem(texto);
     mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais);
   });
@@ -899,6 +991,7 @@ function ligarBotoes() {
   document.getElementById('btn-mandar-app-inicio').addEventListener('click', mandarApp);
   document.getElementById('btn-alerta').addEventListener('click', () => compartilharAlerta().catch(e => console.error(e)));
   document.getElementById('btn-salvar-contato').addEventListener('click', salvarContato);
+  document.getElementById('btn-ia').addEventListener('click', analisarComIA);
   // Perfil do Jerildo no rodapé: app do Instagram se tiver; senão o canal do YouTube (se configurado).
   document.getElementById('link-ig').addEventListener('click', ev => {
     const yt = REGRAS && REGRAS.canalYoutube;
@@ -934,7 +1027,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // Para testes no console
-window.GolpeNao = { analisarMensagem, analisarVideo, normalizar, lerImagem };
+window.GolpeNao = { analisarMensagem, analisarVideo, normalizar, lerImagem, limparDados };
 
 // Etapa 3: funciona offline e pode ser instalado
 if ('serviceWorker' in navigator) {

@@ -324,6 +324,13 @@ textarea:focus, input:focus { border-color: var(--acao); }
 
 .video-jerildo { background: var(--alerta-fundo); border: 2px solid var(--alerta); border-radius: 18px; padding: 8px 16px 4px; margin: 18px 0; }
 .video-jerildo[hidden] { display: none; }
+
+/* Análise com IA (só no 🟡): azul de ação = "um passo a mais que você pode dar" */
+.ia-box { background: var(--acao-fundo); border: 2px solid var(--acao-borda); border-radius: 18px; padding: 4px 16px 6px; margin: 18px 0; }
+.ia-box.feita { background: var(--cartao-2); border-color: var(--borda); }
+.ia-box h3 { margin: 12px 0 6px; }
+.ia-box p { margin: 0 0 14px; }
+.ia-box[hidden], .ia-box .btn[hidden] { display: none; }
 .lembrete-voltar { margin: -6px 0 14px; font-size: 0.95rem; font-weight: 600; color: var(--texto-suave); text-align: center; }
 
 .alerta-box, .convite, .contato-form, .cartao {

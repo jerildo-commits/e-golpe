@@ -148,6 +148,12 @@
         <p class="res-resumo" id="res-resumo"></p>
       </div>
       <p id="res-principal" class="acao-principal"></p>
+      <!-- Análise com IA: só aparece no 🟡 de mensagem/foto, e só envia se a pessoa tocar (app.js) -->
+      <div id="res-ia" class="ia-box" role="status" hidden>
+        <h3 id="ia-titulo"></h3>
+        <p id="ia-texto"></p>
+        <button class="btn grande" id="btn-ia"></button>
+      </div>
       <button class="btn grande ouvir" id="btn-ouvir">🔊 Ouvir o resultado</button>
       <div id="res-contatos" hidden></div>
       <div id="res-video-jerildo" hidden></div>
@@ -199,7 +205,8 @@
     <section id="tela-sobre" class="tela" hidden>
       <h2>Sobre o app</h2>
       <p>O <strong class="nome-app">É Golpe?</strong> é grátis e não pede cadastro.</p>
-      <p>Ele não guarda nem envia o que você verifica: tudo fica no seu celular.</p>
+      <p>Ele não guarda o que você verifica. A verificação normal acontece só no seu celular.</p>
+      <p>Quando o resultado é 🟡 <strong>Suspeito</strong>, você pode tocar em <strong>"Analisar melhor"</strong>. Só aí o texto da mensagem é enviado para uma inteligência artificial (Groq) dar uma segunda opinião. Antes de enviar, o app apaga telefones, CPF, e-mails e números de cartão.</p>
       <p>O app ajuda, mas pode errar. Na dúvida, <strong>não mande dinheiro</strong> e fale com alguém de confiança.</p>
       <div class="versao">
         <p id="versao-info"></p>

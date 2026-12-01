@@ -233,7 +233,6 @@ label.btn { cursor: pointer; }
 .c-pessoas { --c-fundo: #12B76A; --det: #12B76A; }
 .c-mandar  { --c-fundo: #F79009; --det: #F79009; }
 .c-branco  { --c-fundo: #FFFFFF; --det: #1D4ED8; }
-.c-ajuda   { --c-fundo: #FFFFFF; --det: #067647; }
 
 /* ---------- v15: início com um botão só ---------- */
 .verificar {
@@ -247,22 +246,19 @@ label.btn { cursor: pointer; }
 .verificar .circulo { width: 96px; height: 96px; }
 .verificar small { font-size: 1rem; font-weight: 600; }
 
-.faixa-ajuda, .faixa-semana {
+.faixa-semana {
   display: flex; align-items: center; gap: 12px; width: 100%;
   margin: 0 0 12px; padding: 10px 14px; min-height: 68px;
   font: inherit; font-size: 1.15rem; font-weight: 800; line-height: 1.2; text-align: left;
   border: none; border-radius: 18px; cursor: pointer;
 }
-.faixa-ajuda { color: var(--seguro-texto); background: var(--seguro); }
-.faixa-ajuda small { display: block; font-size: .85rem; font-weight: 500; }
-.faixa-ajuda .circulo { width: 48px; height: 48px; box-shadow: none; }
 .faixa-semana { color: var(--alerta-texto); background: var(--alerta); }
 .faixa-semana .circulo { width: 52px; height: 52px; }
 .faixa-semana .semana-textos { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .semana-titulo { font-size: 1.15rem; font-weight: 800; }
 .semana-ultimo { font-size: 0.9rem; font-weight: 500; }
 .lad-seta { font-size: 2rem; line-height: 1; }
-.faixa-ajuda:active, .faixa-semana:active, .pequeno:active, .opcao:active { transform: scale(0.98); }
+.faixa-semana:active, .pequeno:active, .opcao:active { transform: scale(0.98); }
 
 .pequenos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; container-type: inline-size; }
 .pequeno {
@@ -347,17 +343,41 @@ textarea:focus, input:focus { border-color: var(--acao); }
 .resultado p { margin: 4px 0; }
 .res-icone { font-size: 3.4rem; line-height: 1; }
 .resultado .res-titulo { font-size: 2.1rem; font-weight: 800; letter-spacing: 1px; color: inherit; margin: 4px 0; line-height: 1.15; }
-.res-resumo { font-size: 1.15rem; font-weight: 600; }
-.resultado.golpe, .acao-principal.golpe { background: var(--alerta-fundo); border-color: var(--alerta); color: var(--alerta); }
-.resultado.suspeito, .acao-principal.suspeito { background: var(--suspeito-fundo); border-color: var(--suspeito-borda); color: var(--suspeito); }
-.resultado.normal, .acao-principal.normal { background: var(--seguro-fundo); border-color: var(--seguro-borda); color: var(--seguro); }
+.resultado.golpe { background: var(--alerta-fundo); border-color: var(--alerta); color: var(--alerta); }
+.resultado.suspeito { background: var(--suspeito-fundo); border-color: var(--suspeito-borda); color: var(--suspeito); }
+.resultado.normal { background: var(--seguro-fundo); border-color: var(--seguro-borda); color: var(--seguro); }
+/* v16: o porquê em 1–2 linhas, dentro da caixa colorida */
+.res-porque { margin-top: 10px; }
+.res-porque p { font-size: 1.2rem; font-weight: 700; line-height: 1.3; color: var(--texto); margin: 6px 0; }
 
-/* A ação mais importante, grande e sozinha */
-.acao-principal {
-  font-size: 1.3rem; font-weight: 800; line-height: 1.35;
-  padding: 16px 18px; border-radius: 18px; margin: 0 0 16px;
-  border: 3px solid;
+/* v16: "O que fazer agora" com passos numerados grandes */
+.passos-box h3 { margin: 4px 0 10px; }
+.passos-curtos { list-style: none; counter-reset: passo; padding: 0; margin: 0 0 16px; }
+.passos-curtos li {
+  counter-increment: passo; position: relative;
+  min-height: 52px; padding: 12px 14px 12px 64px; margin-bottom: 10px;
+  font-size: 1.2rem; font-weight: 800; line-height: 1.25;
+  background: var(--cartao-2); border-radius: 16px;
 }
+.passos-curtos li::before {
+  content: counter(passo); position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: var(--acao-texto); background: var(--acao);
+}
+
+/* v16: o resto fica escondido em "Ver mais detalhes" */
+.detalhes { margin: 6px 0 16px; border: 2px solid var(--borda); border-radius: 16px; padding: 0 14px; }
+.detalhes summary {
+  cursor: pointer; list-style: none; min-height: 56px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 1.05rem; font-weight: 800; color: var(--acao);
+}
+.detalhes summary::-webkit-details-marker { display: none; }
+.detalhes summary::before { content: "▸"; font-size: 1.2rem; transition: transform .15s; }
+.detalhes[open] summary::before { transform: rotate(90deg); }
+.detalhes[open] { padding-bottom: 8px; }
+.detalhes h3 { margin-top: 12px; }
 
 .lista { padding-left: 1.2em; margin: 0 0 8px; }
 .lista li { margin-bottom: 10px; }
@@ -447,7 +467,7 @@ progress { width: 100%; height: 22px; accent-color: var(--acao); }
 @media (prefers-reduced-motion: reduce) {
   .tela { animation: none; }
   .btn { transition: none; }
-  .btn:active, .verificar:active, .faixa-ajuda:active, .faixa-semana:active, .pequeno:active, .opcao:active { transform: none; }
+  .btn:active, .verificar:active, .faixa-semana:active, .pequeno:active, .opcao:active { transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .faixa-semana .selo-novo { animation: pulsar 1.6s ease-in-out infinite; }

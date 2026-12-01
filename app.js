@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 15;
+const VERSAO_APP = 16;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -71,7 +71,7 @@ function analisarMensagem(texto) {
 
   for (const s of REGRAS.sinais) {
     if (s.termos.some(t => contemTermo(norm, t))) {
-      achados.push({ id: s.id, peso: s.peso, motivo: s.motivo, fazer: s.fazer });
+      achados.push({ id: s.id, peso: s.peso, motivo: s.motivo, fazer: s.fazer, porque: s.porque, passos: s.passos });
     }
   }
 
@@ -82,9 +82,9 @@ function analisarMensagem(texto) {
     const algumSuspeito = avaliados.some(a => a.suspeito);
     const todosOficiais = avaliados.every(a => a.oficial);
     if (algumSuspeito) {
-      achados.push({ id: 'link', peso: cfgL.pesoLinkSuspeito, motivo: cfgL.motivoSuspeito, fazer: cfgL.fazer });
+      achados.push({ id: 'link', peso: cfgL.pesoLinkSuspeito, motivo: cfgL.motivoSuspeito, fazer: cfgL.fazer, porque: cfgL.porqueSuspeito, passos: cfgL.passos });
     } else if (!todosOficiais) {
-      achados.push({ id: 'link', peso: cfgL.pesoLinkComum, motivo: cfgL.motivoComum, fazer: cfgL.fazer });
+      achados.push({ id: 'link', peso: cfgL.pesoLinkComum, motivo: cfgL.motivoComum, fazer: cfgL.fazer, porque: cfgL.porqueComum, passos: cfgL.passos });
     }
   }
 
@@ -106,6 +106,10 @@ function analisarMensagem(texto) {
     nomes: achados.map(a => (REGRAS.sinais.find(s => s.id === a.id) || {}).nome || (a.id === 'link' ? 'Link estranho' : '')).filter(Boolean),
     motivos: achados.map(a => a.motivo),
     fazer: achados.map(a => a.fazer),
+    // versão curta (o que aparece na tela): uma linha por sinal e passos de poucas palavras
+    porques: achados.map(a => a.porque).filter(Boolean),
+    passos: achados.flatMap(a => a.passos || []),
+    itens: achados,
   };
 }
 
@@ -128,8 +132,11 @@ const ICONES = { golpe: '🔴', suspeito: '🟡', normal: '🟢' };
 
 let ultimoResultado = null;
 
-function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais) {
-  ultimoResultado = { nivel, motivos, fazer, nomes: nomes || [], sinais: sinais || [] };
+// curto = { porques: [...], passos: [...], tipo: 'video' } → o que aparece na tela (curto e direto).
+// motivos e fazer (textos longos) ficam em "Ver mais detalhes".
+function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais, curto) {
+  curto = curto || {};
+  ultimoResultado = { nivel, motivos, fazer, nomes: nomes || [], sinais: sinais || [], dica, curto };
   const r = REGRAS.respostas[nivel];
   const caixa = document.getElementById('resultado-caixa');
   caixa.className = 'resultado ' + nivel;
@@ -137,16 +144,25 @@ function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais) {
   document.getElementById('res-titulo').textContent = r.titulo;
   document.getElementById('res-resumo').textContent = r.resumo;
 
-  // A ação mais importante vem sozinha, grande, logo abaixo da cor. O resto fica em lista.
-  const principal = document.getElementById('res-principal');
-  principal.className = 'acao-principal ' + nivel;
-  principal.textContent = (nivel === 'normal' ? '👉 ' : '🛑 ') + r.fazerPadrao;
+  // Por quê: 1 ou 2 linhas curtas. 🟢 tem uma frase própria.
+  const porqueNormal = curto.tipo === 'video' ? REGRAS.video.porqueNormal : r.porque;
+  const porques = nivel === 'normal' ? [porqueNormal || r.resumo]
+    : [...new Set(curto.porques || [])].slice(0, 2);
+  if (!porques.length) porques.push(r.resumo);
+  const boxPorque = document.getElementById('res-porque');
+  boxPorque.innerHTML = '';
+  for (const p of porques) { const el = document.createElement('p'); el.textContent = p; boxPorque.appendChild(el); }
+
+  // O que fazer agora: no máximo 2 passos, primeiro os do golpe encontrado, depois o padrão do nível.
+  const passos = [...new Set([...(nivel === 'normal' ? [] : (curto.passos || [])), ...(r.passos || [])])].filter(Boolean).slice(0, 2);
+  preencherLista('res-passos', passos);
 
   const listaMotivos = motivos.length ? motivos : ['Não achamos pedido de dinheiro, senha, link estranho nem pressa.'];
-  const listaFazer = [...new Set(fazer.slice(0, 3))].filter(f => f && f !== r.fazerPadrao);
+  const listaFazer = [...new Set([r.fazerPadrao, ...fazer.slice(0, 3)])].filter(Boolean);
 
   preencherLista('res-motivos', listaMotivos);
   preencherLista('res-fazer', listaFazer);
+  document.getElementById('res-detalhes').open = false;
   document.getElementById('res-fazer-box').hidden = !listaFazer.length;
   montarVideoDoResultado(nivel, sinais || []);
 
@@ -159,7 +175,8 @@ function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais) {
   document.getElementById('res-alerta').hidden = nivel === 'normal';
   document.getElementById('alerta-aviso').hidden = true;
   document.getElementById('alerta-previa').hidden = true;
-  textoParaOuvir = [r.titulo + '.', r.resumo, r.fazerPadrao, ...listaFazer, 'Por quê:', ...listaMotivos, dica || ''].join(' ');
+  // Lê só a versão curta: título, por quê e os passos.
+  textoParaOuvir = [r.titulo + '.', ...porques, 'O que fazer agora:', ...passos.map(p => p + '.')].join(' ');
   mostrarTela('tela-resultado');
 }
 
@@ -203,16 +220,18 @@ function montarCaixaIA(nivel) {
   const btn = document.getElementById('btn-ia');
   if (estadoIA) {
     box.className = 'ia-box feita';
-    titulo.textContent = '🤖 Análise completa feita';
-    texto.textContent = estadoIA.nivel === 'golpe' ? 'A análise completa achou sinais claros de golpe.'
-      : estadoIA.nivel === 'suspeito' ? 'A análise completa também achou motivos para desconfiar.'
-      : 'A análise completa achou que talvez não seja golpe. Mesmo assim, confirme antes de mandar dinheiro ou dados.';
+    titulo.textContent = estadoIA.nivel === 'golpe' ? '🤖 A IA confirmou: é golpe'
+      : estadoIA.nivel === 'suspeito' ? '🤖 A IA também desconfiou'
+      : '🤖 A IA achou que talvez não seja golpe';
+    texto.textContent = estadoIA.motivo + (estadoIA.nivel === 'normal' ? ' Mesmo assim, confirme antes de mandar dinheiro.' : '');
     btn.hidden = true;
     return;
   }
   box.className = 'ia-box';
   titulo.textContent = '🤖 Quer uma análise mais completa?';
-  texto.textContent = 'Uma inteligência artificial lê a mensagem e dá uma segunda opinião. Seus números de telefone, CPF e e-mail são apagados antes de enviar.';
+  texto.textContent = ultimoResultado && ultimoResultado.curto && ultimoResultado.curto.tipo === 'video'
+    ? 'Uma inteligência artificial olha o link, a legenda e as suas respostas e dá uma segunda opinião. Ela não assiste o vídeo.'
+    : 'Uma inteligência artificial lê a mensagem e dá uma segunda opinião. Seus números de telefone, CPF e e-mail são apagados antes de enviar.';
   btn.hidden = false; btn.disabled = false;
   btn.textContent = '🤖 Sim, analisar melhor';
 }
@@ -253,7 +272,18 @@ function aplicarIA(r) {
   const fazer = [r.fazer, ...antes.fazer].filter(Boolean);
   const nomes = [...new Set([nomeIA, ...antes.nomes].filter(Boolean))];
   const sinais = [...new Set([r.sinal, ...(antes.sinais || [])].filter(Boolean))];
-  mostrarResultado(nivel, motivos, fazer, null, nomes, sinais);
+  // A tela curta (porquê e passos) continua com as frases fixas do app; a frase da IA aparece na caixa da IA.
+  mostrarResultado(nivel, motivos, fazer, antes.dica, nomes, sinais, antes.curto);
+}
+
+// Vídeo: a IA não assiste o vídeo. Ela recebe o link, a legenda e as respostas SIM/NÃO da pessoa.
+function descreverVideoParaIA(respostas, texto) {
+  const linhas = ['[A pessoa viu um VÍDEO numa rede social. Isto NÃO é uma mensagem: abaixo estão o link, a legenda (se houver) e as respostas dela sobre o que aparece no vídeo.]'];
+  if (texto && texto.trim()) linhas.push('Link e legenda: ' + texto.trim());
+  else linhas.push('Link e legenda: (a pessoa não trouxe o link)');
+  linhas.push('Respostas da pessoa:');
+  REGRAS.video.perguntas.forEach((p, i) => linhas.push('- ' + p.texto + ' ' + (respostas[i] ? 'SIM' : 'NÃO')));
+  return linhas.join('\n');
 }
 
 // ---------- voz (grátis, do próprio navegador) ----------
@@ -342,8 +372,8 @@ function analisarTextoVideo(texto) {
     const a = avaliarLink(l, REGRAS.links);
     if (a.oficial) continue;
     achados.push(a.suspeito
-      ? { peso: v.pesoLinkSuspeito, motivo: v.motivoLinkSuspeito, fazer: REGRAS.links.fazer, nome: 'Link estranho' }
-      : { peso: v.pesoLinkForaDaRede, motivo: v.motivoLinkForaDaRede, fazer: REGRAS.links.fazer, nome: 'Link estranho' });
+      ? { peso: v.pesoLinkSuspeito, motivo: v.motivoLinkSuspeito, fazer: REGRAS.links.fazer, nome: 'Link estranho', porque: v.porqueLinkSuspeito, passos: REGRAS.links.passos }
+      : { peso: v.pesoLinkForaDaRede, motivo: v.motivoLinkForaDaRede, fazer: REGRAS.links.fazer, nome: 'Link estranho', porque: v.porqueLinkForaDaRede, passos: REGRAS.links.passos });
     break; // um aviso de link já basta
   }
 
@@ -354,7 +384,7 @@ function analisarTextoVideo(texto) {
   if (legenda.trim().length > 3) {
     const r = analisarMensagem(legenda);
     pontos += r.pontos;
-    r.motivos.forEach((m, i) => achados.push({ motivo: m, fazer: r.fazer[i], nome: r.nomes[i] }));
+    r.itens.forEach((it, i) => achados.push({ motivo: it.motivo, fazer: it.fazer, nome: r.nomes[i], porque: it.porque, passos: it.passos }));
   }
   return { pontos, achados, plataforma };
 }
@@ -380,9 +410,10 @@ function responderVideo(sim) {
   const r = analisarVideo(videoRespostas, videoTexto);
   // Para "Perguntar para [nome]": diz de onde é o vídeo, mas NUNCA manda o link do golpe adiante.
   textoSuspeito = 'Vi um vídeo ' + (r.plataforma ? 'no ' + r.plataforma : 'na internet') + '.';
+  // No 🟡 a pessoa pode pedir a análise da IA (link + legenda + respostas). Se a IA falhar, fica o resultado das regras.
+  textoParaIA = descreverVideoParaIA(videoRespostas, videoTexto); estadoIA = null;
   videoTexto = '';
-  textoParaIA = ''; estadoIA = null; // vídeo: só perguntas SIM/NÃO, não vai para a IA
-  mostrarResultado(r.nivel, r.motivos, r.fazer, REGRAS.video.dica, r.nomes);
+  mostrarResultado(r.nivel, r.motivos, r.fazer, REGRAS.video.dica, r.nomes, [], { tipo: 'video', porques: r.porques, passos: r.passos });
 }
 
 // respostas: SIM/NÃO das perguntas. texto (opcional): link e legenda do vídeo.
@@ -393,12 +424,18 @@ function analisarVideo(respostas, texto) {
   const motivos = t.achados.map(a => a.motivo);
   const fazer = t.achados.map(a => a.fazer).filter(Boolean);
   const nomes = t.achados.map(a => a.nome).filter(Boolean);
-  v.perguntas.forEach((p, i) => { if (respostas[i]) { pontos += p.peso; motivos.push(p.motivo); } });
+  const porques = t.achados.map(a => a.porque).filter(Boolean);
+  const passos = t.achados.flatMap(a => a.passos || []);
+  // perguntas com SIM: as de peso maior primeiro na versão curta
+  const sim = v.perguntas.filter((p, i) => respostas[i]);
+  sim.forEach(p => { pontos += p.peso; motivos.push(p.motivo); });
+  porques.unshift(...[...sim].sort((a, b) => b.peso - a.peso).map(p => p.porque).filter(Boolean));
+  passos.unshift(...(v.passos || []));
   fazer.unshift(v.fazerPadrao);
   if (!nomes.length) nomes.push('Vídeo suspeito');
   const nivel = pontos >= v.limites.golpe ? 'golpe' : pontos >= v.limites.suspeito ? 'suspeito' : 'normal';
   if (t.plataforma) motivos.push(v.avisoPlataforma.replace('{rede}', t.plataforma));
-  return { nivel, pontos, motivos, fazer: [...new Set(fazer)], nomes: [...new Set(nomes)], plataforma: t.plataforma };
+  return { nivel, pontos, motivos, fazer: [...new Set(fazer)], nomes: [...new Set(nomes)], plataforma: t.plataforma, porques, passos };
 }
 
 // ---------- botão Compartilhar do celular ----------
@@ -658,36 +695,6 @@ function linkWhats(contato) {
   return 'https://wa.me/55' + numeroWhats(contato.tel) + '?text=' + encodeURIComponent(msg);
 }
 
-// ---------- botão "Pedir ajuda" do início ----------
-// 0 pessoas → cadastro · 1 pessoa → WhatsApp dela direto · 2 ou mais → escolher para quem.
-const MSG_AJUDA = 'Recebi uma coisa estranha no celular e fiquei na dúvida se é golpe. Pode me ajudar?';
-
-function linkAjuda(contato) {
-  return 'https://wa.me/55' + numeroWhats(contato.tel) + '?text=' + encodeURIComponent('Oi ' + contato.nome + '! ' + MSG_AJUDA);
-}
-
-function pedirAjuda() {
-  const contatos = lerContatos();
-  if (!contatos.length) {
-    mostrarTela('tela-contatos');
-    const ok = document.getElementById('contatos-ok');
-    ok.textContent = 'Primeiro, cadastre quem vai te ajudar: um filho, neto ou amigo.';
-    ok.hidden = false;
-    return;
-  }
-  if (contatos.length === 1) { abrirFora(linkAjuda(contatos[0])); return; }
-  const box = document.getElementById('lista-ajuda');
-  box.innerHTML = '';
-  for (const c of contatos) {
-    const a = document.createElement('a');
-    a.className = 'btn grande whats';
-    a.href = linkAjuda(c); a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = '📲 ' + c.nome;
-    box.appendChild(a);
-  }
-  mostrarTela('tela-ajuda');
-}
-
 function montarBotoesContatos(nivel) {
   const box = document.getElementById('res-contatos');
   box.innerHTML = '';
@@ -697,9 +704,9 @@ function montarBotoesContatos(nivel) {
   if (!contatos.length) {
     const div = document.createElement('div');
     div.className = 'convite';
-    div.innerHTML = '<p><strong>Na dúvida, pergunte a alguém de confiança.</strong> Cadastre um filho, neto ou amigo para perguntar com um toque.</p>';
+    div.innerHTML = '<p><strong>Tenha alguém para perguntar com um toque.</strong></p>';
     const b = document.createElement('button');
-    b.className = 'btn grande'; b.textContent = '👨‍👩‍👧 Cadastrar pessoa de confiança';
+    b.className = 'btn grande'; b.textContent = '👨‍👩‍👧 Cadastrar filho, neto ou amigo';
     b.addEventListener('click', () => mostrarTela('tela-contatos'));
     div.appendChild(b);
     box.appendChild(div);
@@ -1038,7 +1045,7 @@ function ligarBotoes() {
     textoSuspeito = texto;
     textoParaIA = texto; estadoIA = null;
     const r = analisarMensagem(texto);
-    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais);
+    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais, r);
   });
   document.getElementById('btn-sim').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(true); });
   document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(false); });
@@ -1060,16 +1067,14 @@ function ligarBotoes() {
     textoSuspeito = texto;
     textoParaIA = texto; estadoIA = null;
     const r = analisarMensagem(texto);
-    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais);
+    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais, r);
   });
   ligarFala();
   document.getElementById('btn-mandar-app').addEventListener('click', mandarApp);
   document.getElementById('btn-mandar-app-inicio').addEventListener('click', mandarApp);
   document.getElementById('btn-alerta').addEventListener('click', () => compartilharAlerta().catch(e => console.error(e)));
   document.getElementById('btn-salvar-contato').addEventListener('click', salvarContato);
-  document.getElementById('btn-ia').addEventListener('click', analisarComIA);
-  document.getElementById('btn-ajuda').addEventListener('click', pedirAjuda);
-  // Perfil do Jerildo no rodapé: app do Instagram se tiver; senão o canal do YouTube (se configurado).
+  document.getElementById('btn-ia').addEventListener('click', analisarComIA);  // Perfil do Jerildo no rodapé: app do Instagram se tiver; senão o canal do YouTube (se configurado).
   document.getElementById('link-ig').addEventListener('click', ev => {
     const yt = REGRAS && REGRAS.canalYoutube;
     if (!linkOk(yt)) return; // sem canal configurado: abre o link normal do Instagram

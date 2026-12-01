@@ -24,9 +24,7 @@
       <symbol id="i-video" viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="30" rx="7" fill="#fff"/><path d="M20 17.5v13l11-6.5z" fill="var(--det)"/></symbol>
       <symbol id="i-alerta" viewBox="0 0 48 48"><path d="M21 7.5L3.6 37.6A3.5 3.5 0 0 0 6.6 43h34.8a3.5 3.5 0 0 0 3-5.4L27 7.5a3.5 3.5 0 0 0-6 0z" fill="var(--det)"/><rect x="21.7" y="17" width="4.6" height="14" rx="2.3" fill="#fff"/><circle cx="24" cy="36.2" r="2.8" fill="#fff"/></symbol>
       <symbol id="i-pessoas" viewBox="0 0 48 48"><circle cx="18" cy="16" r="7" fill="#fff"/><path d="M4 39c0-7.7 6.3-13 14-13s14 5.3 14 13v1H4z" fill="#fff"/><circle cx="33.5" cy="18" r="5.5" fill="#fff" opacity=".85"/><path d="M29 27.4c1.4-.6 3-.9 4.5-.9 6 0 10.5 4.2 10.5 10.2v1.3H34.5c-.3-4.5-2.3-8.1-5.5-10.6z" fill="#fff" opacity=".85"/></symbol>
-      <symbol id="i-mandar" viewBox="0 0 48 48"><path d="M10 22v16a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4V22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 30V6M15 14.5L24 5.5l9 9" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-      <symbol id="i-fone" viewBox="0 0 48 48"><path d="M15.6 5.8l4.3 9.1a3 3 0 0 1-.8 3.6l-3.3 2.6a26 26 0 0 0 11.1 11.1l2.6-3.3a3 3 0 0 1 3.6-.8l9.1 4.3a3 3 0 0 1 1.6 3.4l-1.5 6.4a3 3 0 0 1-3.1 2.3C20.4 43.4 4.6 27.6 3.5 8.6A3 3 0 0 1 5.8 5.5l6.4-1.5a3 3 0 0 1 3.4 1.8z" fill="var(--det)"/></symbol>
-    </defs>
+      <symbol id="i-mandar" viewBox="0 0 48 48"><path d="M10 22v16a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4V22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 30V6M15 14.5L24 5.5l9 9" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>    </defs>
   </svg>
   <header class="topo">
     <button id="btn-topo-inicio" class="topo-inicio" data-ir="tela-inicio" hidden>🏠 Início</button>
@@ -42,10 +40,6 @@
         <span class="circulo c-branco"><svg aria-hidden="true"><use href="#i-lupa"/></svg></span>
         Ver se é golpe
         <small>Mensagem, foto ou vídeo</small>
-      </button>
-      <button class="faixa-ajuda" id="btn-ajuda">
-        <span class="circulo c-ajuda"><svg aria-hidden="true"><use href="#i-fone"/></svg></span>
-        <span>Pedir ajuda<small>Chama sua pessoa de confiança</small></span>
       </button>
       <!-- Golpes da semana: o nome do mais novo e o selo NOVO são preenchidos pelo app.js -->
       <button class="faixa-semana" data-ir="tela-semana">
@@ -82,14 +76,6 @@
           <span class="seta" aria-hidden="true">›</span>
         </button>
       </div>
-      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
-    </section>
-
-    <!-- PEDIR AJUDA (quando há mais de uma pessoa de confiança) -->
-    <section id="tela-ajuda" class="tela" hidden>
-      <h2>Para quem pedir ajuda?</h2>
-      <p>Toque no nome. O WhatsApp abre com a mensagem pronta, é só enviar.</p>
-      <div id="lista-ajuda"></div>
       <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
@@ -175,35 +161,43 @@
 
     <!-- RESULTADO -->
     <section id="tela-resultado" class="tela" hidden>
+      <!-- Resultado curto: cor + título, por quê em 1–2 linhas, no máximo 2 passos. O resto fica em "Ver mais detalhes". -->
       <div id="resultado-caixa" class="resultado">
         <p class="res-icone" id="res-icone"></p>
         <h2 class="res-titulo" id="res-titulo"></h2>
-        <p class="res-resumo" id="res-resumo"></p>
+        <div id="res-porque" class="res-porque"></div>
       </div>
-      <p id="res-principal" class="acao-principal"></p>
-      <!-- Análise com IA: só aparece no 🟡 de mensagem/foto, e só envia se a pessoa tocar (app.js) -->
+      <div class="passos-box">
+        <h3>O que fazer agora:</h3>
+        <ol id="res-passos" class="passos-curtos"></ol>
+      </div>
+      <div id="res-contatos" hidden></div>
+      <button class="btn grande ouvir" id="btn-ouvir">🔊 Ouvir</button>
+      <!-- Análise com IA: só aparece no 🟡, e só envia se a pessoa tocar (app.js) -->
       <div id="res-ia" class="ia-box" role="status" hidden>
         <h3 id="ia-titulo"></h3>
         <p id="ia-texto"></p>
         <button class="btn grande" id="btn-ia"></button>
       </div>
-      <button class="btn grande ouvir" id="btn-ouvir">🔊 Ouvir o resultado</button>
-      <div id="res-contatos" hidden></div>
       <div id="res-video-jerildo" hidden></div>
-      <div id="res-fazer-box">
-        <h3>O que mais fazer:</h3>
-        <ul id="res-fazer" class="lista fazer"></ul>
-      </div>
-      <h3>Por que o app achou isso?</h3>
-      <ul id="res-motivos" class="lista"></ul>
-      <div id="res-dica" class="dica" hidden></div>
-      <div id="res-alerta" class="alerta-box" hidden>
-        <h3>Avise sua família:</h3>
-        <p class="rotulo">Cria uma imagem de alerta para mandar no grupo da família. A sua mensagem não vai junto.</p>
-        <button class="btn grande alerta" id="btn-alerta">⚠️ Avisar a família sobre este golpe</button>
-        <p id="alerta-aviso" class="rotulo" hidden></p>
-        <img id="alerta-previa" class="alerta-previa" alt="Imagem de alerta para compartilhar" hidden>
-      </div>
+      <details id="res-detalhes" class="detalhes">
+        <summary>Ver mais detalhes</summary>
+        <p id="res-resumo"></p>
+        <h3>Por que o app achou isso?</h3>
+        <ul id="res-motivos" class="lista"></ul>
+        <div id="res-fazer-box">
+          <h3>O que mais fazer:</h3>
+          <ul id="res-fazer" class="lista fazer"></ul>
+        </div>
+        <div id="res-dica" class="dica" hidden></div>
+        <div id="res-alerta" class="alerta-box" hidden>
+          <h3>Avise sua família:</h3>
+          <p class="rotulo">Cria uma imagem de alerta para mandar no grupo da família. A sua mensagem não vai junto.</p>
+          <button class="btn grande alerta" id="btn-alerta">⚠️ Avisar a família sobre este golpe</button>
+          <p id="alerta-aviso" class="rotulo" hidden></p>
+          <img id="alerta-previa" class="alerta-previa" alt="Imagem de alerta para compartilhar" hidden>
+        </div>
+      </details>
       <button class="btn grande" id="btn-de-novo">🔁 Verificar outra</button>
       <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>

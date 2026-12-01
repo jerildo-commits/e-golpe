@@ -1,5 +1,5 @@
 {
-  "versao": "2026-11-29",
+  "versao": "2026-12-01",
   "observacao": "Arquivo de regras do app. Pode ser atualizado sem mexer no app. Termos podem ter acento ou nao: o app normaliza tudo.",
   "observacaoVideos": "Em golpesDaSemana: video = link do Instagram, youtube = link do mesmo video no YouTube (abre para quem nao tem Instagram), sinal = id do sinal que liga o golpe ao resultado. canalYoutube abre no rodape para quem nao tem Instagram.",
   "canalYoutube": "",
@@ -13,7 +13,9 @@
       "peso": 4,
       "termos": ["troquei de numero", "mudei de numero", "meu novo numero", "esse e meu novo", "este e meu novo", "meu novo zap", "meu novo whats", "novo whatsapp", "numero novo", "salva esse numero", "salva meu novo", "pode apagar o outro", "apaga o numero antigo", "celular quebrou", "perdi meu celular", "perdi o celular", "roubaram meu celular"],
       "motivo": "A pessoa diz que trocou de número. Esse é o golpe mais comum do WhatsApp: alguém finge ser seu parente.",
-      "fazer": "Ligue para a pessoa no número ANTIGO, que você já tinha salvo, e confirme."
+      "fazer": "Ligue para a pessoa no número ANTIGO, que você já tinha salvo, e confirme.",
+      "porque": "Diz que trocou de número.",
+      "passos": ["Ligue no número antigo da pessoa", "Não mande dinheiro antes disso"]
     },
     {
       "id": "dinheiro",
@@ -21,7 +23,9 @@
       "peso": 3,
       "termos": ["pix", "chave pix", "faz um pix", "manda um pix", "transferencia", "transferir", "deposito", "depositar", "boleto", "pagar uma conta", "pagar um boleto", "me empresta", "emprestar", "emprestimo", "te devolvo", "devolvo amanha", "preciso de dinheiro", "preciso de uma ajuda", "taxa", "pagamento pendente"],
       "motivo": "A mensagem pede dinheiro (Pix, boleto, transferência ou empréstimo).",
-      "fazer": "Não mande Pix nem pague boleto antes de confirmar com a pessoa por telefone."
+      "fazer": "Não mande Pix nem pague boleto antes de confirmar com a pessoa por telefone.",
+      "porque": "Pede dinheiro ou Pix.",
+      "passos": ["Não mande dinheiro", "Confirme por telefone com a pessoa"]
     },
     {
       "id": "urgencia",
@@ -29,7 +33,9 @@
       "peso": 2,
       "termos": ["urgente", "urgencia", "agora mesmo", "o quanto antes", "hoje ainda", "ultimo dia", "ultimas horas", "so hoje", "imediatamente", "rapido", "conta sera bloqueada", "conta bloqueada", "sera bloqueado", "sera cancelado", "sera suspenso", "cpf sera", "nome sujo", "negativado", "evite o bloqueio", "regularize", "prazo final", "compra nao reconhecida", "compra suspeita", "ultimas unidades", "estoque limitado", "promocao relampago", "desconto so hoje", "corra"],
       "motivo": "A mensagem tem pressa ou ameaça. O golpista quer que você aja sem pensar.",
-      "fazer": "Respire. Ninguém sério exige que você resolva tudo em minutos. Pare e pergunte a alguém de confiança."
+      "fazer": "Respire. Ninguém sério exige que você resolva tudo em minutos. Pare e pergunte a alguém de confiança.",
+      "porque": "Tem pressa ou ameaça.",
+      "passos": ["Calma, não faça nada agora", "Pergunte a alguém de confiança"]
     },
     {
       "id": "dados",
@@ -37,7 +43,9 @@
       "peso": 4,
       "termos": ["senha", "codigo de seguranca", "codigo de verificacao", "codigo que chegou", "codigo que voce recebeu", "codigo por sms", "codigo do sms", "me passa o codigo", "token", "cpf", "numero do cartao", "dados do cartao", "cvv", "data de nascimento", "confirme seus dados", "atualize seus dados", "atualizar cadastro", "validar seus dados"],
       "motivo": "A mensagem pede senha, código ou documentos. Banco e empresas sérias NUNCA pedem isso por mensagem.",
-      "fazer": "Nunca passe senha, código do SMS, CPF ou número do cartão por mensagem."
+      "fazer": "Nunca passe senha, código do SMS, CPF ou número do cartão por mensagem.",
+      "porque": "Pede senha, código ou documento.",
+      "passos": ["Nunca passe senha nem código", "Ligue para o número atrás do cartão"]
     },
     {
       "id": "premio",
@@ -45,7 +53,9 @@
       "peso": 3,
       "termos": ["voce ganhou", "foi sorteado", "foi sorteada", "parabens voce", "resgate seu premio", "resgatar premio", "premio", "valores a receber", "dinheiro esquecido", "voce tem direito", "indenizacao", "restituicao", "beneficio liberado", "saque liberado", "liberado para voce", "renda extra", "ganhe dinheiro", "lucro garantido", "brinde", "reais do governo", "dinheiro do governo", "governo esta pagando", "governo vai pagar", "governo liberou", "governo esta liberando", "governo esta dando", "auxilio liberado", "novo auxilio", "novo beneficio", "beneficio do governo", "bolsa familia liberado", "pis liberado", "fgts liberado", "saque do fgts", "saque extraordinario", "consulte se voce tem direito", "veja se voce tem direito", "receba ate", "ganhe ate", "reais na sua conta", "cai na sua conta", "dinheiro na conta"],
       "motivo": "A mensagem promete prêmio, benefício ou dinheiro fácil. Isso é isca comum de golpe.",
-      "fazer": "Não clique e não pague nenhuma \"taxa\" para receber prêmio. Confira só no site oficial."
+      "fazer": "Não clique e não pague nenhuma \"taxa\" para receber prêmio. Confira só no site oficial.",
+      "porque": "Promete prêmio ou dinheiro fácil.",
+      "passos": ["Não clique e não pague taxa", "Confira só no site oficial"]
     },
     {
       "id": "saude_milagre",
@@ -53,7 +63,9 @@
       "peso": 3,
       "termos": ["remedio milagroso", "milagroso", "milagrosa", "remedio que cura", "cura definitiva", "cura natural", "cura a diabetes", "cura o diabetes", "cura diabetes", "acaba com a diabetes", "acaba com o diabetes", "cura a pressao alta", "cura artrose", "cura o cancer", "cura a dor", "acaba com a dor", "formula secreta", "receita secreta", "medicos nao querem", "medicos odeiam", "farmacias nao querem", "a industria farmaceutica", "emagrecer rapido", "emagreca", "emagrece rapido", "perca ate", "elimine ate", "seca barriga", "secar a barriga", "sem dieta e sem academia", "rejuvenesce", "volta a enxergar"],
       "motivo": "Promete cura ou emagrecimento rápido. Remédio de verdade não é vendido assim, e golpistas usam rosto de médico e de famoso para vender produto falso.",
-      "fazer": "Não compre remédio por anúncio ou link. Pergunte ao seu médico ou ao farmacêutico."
+      "fazer": "Não compre remédio por anúncio ou link. Pergunte ao seu médico ou ao farmacêutico.",
+      "porque": "Promete cura ou emagrecer rápido.",
+      "passos": ["Não compre por anúncio", "Pergunte ao seu médico"]
     },
     {
       "id": "falsa_empresa",
@@ -61,7 +73,9 @@
       "peso": 1,
       "termos": ["central de seguranca", "setor de seguranca", "gerente do banco", "seu banco", "caixa", "banco do brasil", "bradesco", "itau", "nubank", "santander", "inss", "receita federal", "correios", "detran", "serasa", "gov.br", "governo federal", "whatsapp", "equipe do whatsapp", "suporte"],
       "motivo": "A mensagem diz ser de banco, Correios ou governo. Golpistas usam esses nomes para parecer sérios.",
-      "fazer": "Ligue você mesmo para o número oficial (atrás do cartão ou no site oficial). Não use o número da mensagem."
+      "fazer": "Ligue você mesmo para o número oficial (atrás do cartão ou no site oficial). Não use o número da mensagem.",
+      "porque": "Diz ser banco, Correios ou governo.",
+      "passos": ["Ligue você para o número oficial", "Não use o número da mensagem"]
     },
     {
       "id": "parente",
@@ -69,7 +83,9 @@
       "peso": 1,
       "termos": ["oi mae", "oi pai", "oi vo", "oi vovo", "mae sou eu", "pai sou eu", "e seu filho", "e sua filha", "e o seu neto", "e sua neta", "sou eu seu filho", "sou eu sua filha", "adivinha quem e"],
       "motivo": "A mensagem chama você de mãe, pai ou vó sem dizer o nome. Golpistas fazem isso para se passar por família.",
-      "fazer": "Faça uma pergunta que só seu parente sabe, ou ligue para ele."
+      "fazer": "Faça uma pergunta que só seu parente sabe, ou ligue para ele.",
+      "porque": "Finge ser da família sem dizer o nome.",
+      "passos": ["Ligue para o seu parente", "Pergunte algo que só ele sabe"]
     }
   ],
 
@@ -92,36 +108,47 @@
     "dominiosOficiais": ["caixa.gov.br", "bb.com.br", "itau.com.br", "bradesco.com.br", "nubank.com.br", "santander.com.br", "bancointer.com.br", "picpay.com", "mercadopago.com.br", "mercadolivre.com.br", "gov.br", "correios.com.br", "serasa.com.br", "whatsapp.com", "magazineluiza.com.br", "shopee.com.br"],
     "motivoComum": "A mensagem tem um link. Links em mensagens podem levar a sites falsos.",
     "motivoSuspeito": "O link é estranho: é encurtado ou imita o nome de um banco/órgão, mas não é o site oficial.",
-    "fazer": "Não clique no link. Se quiser conferir, abra você mesmo o aplicativo oficial do banco ou da loja."
+    "fazer": "Não clique no link. Se quiser conferir, abra você mesmo o aplicativo oficial do banco ou da loja.",
+    "porqueComum": "Tem um link.",
+    "porqueSuspeito": "Tem um link falso ou encurtado.",
+    "passos": ["Não clique no link", "Abra você mesmo o app oficial"]
   },
 
   "respostas": {
     "golpe": {
-      "titulo": "GOLPE",
+      "titulo": "É GOLPE",
       "resumo": "Encontramos vários sinais de golpe.",
-      "fazerPadrao": "Não responda, não clique e não mande dinheiro. Mostre para alguém de confiança."
+      "fazerPadrao": "Não responda, não clique e não mande dinheiro. Mostre para alguém de confiança.",
+      "passos": ["Não responda e não mande dinheiro"]
     },
     "suspeito": {
-      "titulo": "SUSPEITO",
+      "titulo": "CUIDADO",
       "resumo": "Encontramos sinais que pedem cuidado.",
-      "fazerPadrao": "Antes de fazer qualquer coisa, confirme com a pessoa ou empresa por telefone."
+      "fazerPadrao": "Antes de fazer qualquer coisa, confirme com a pessoa ou empresa por telefone.",
+      "passos": ["Confirme por telefone antes de tudo"]
     },
     "normal": {
-      "titulo": "SEM SINAIS DE GOLPE",
+      "titulo": "PARECE SEGURO",
       "resumo": "Não achamos sinais de golpe, mas o app pode errar. Na dúvida, pergunte a alguém.",
-      "fazerPadrao": "Mesmo assim: nunca passe senha ou código do SMS, e desconfie se pedirem dinheiro depois."
+      "fazerPadrao": "Mesmo assim: nunca passe senha ou código do SMS, e desconfie se pedirem dinheiro depois.",
+      "porque": "Não pede dinheiro, senha nem tem link estranho.",
+      "passos": ["Nunca passe senha nem código", "Na dúvida, pergunte a alguém"]
     }
   },
 
   "video": {
     "limites": { "golpe": 5, "suspeito": 2 },
     "perguntas": [
-      { "texto": "Aparece uma pessoa famosa, médico ou apresentador vendendo algum produto?", "peso": 2, "motivo": "Famosos e médicos de verdade quase nunca vendem produto milagroso em vídeo de rede social. Golpistas copiam o rosto e a voz deles." },
-      { "texto": "O vídeo promete cura, emagrecimento rápido ou dinheiro fácil?", "peso": 3, "motivo": "Promessa de cura, emagrecer rápido ou ganhar dinheiro fácil é a isca mais comum de golpe." },
-      { "texto": "Pede para clicar em link, mandar Pix, ou fala em desconto \"só hoje\"?", "peso": 3, "motivo": "Pressa (\"só hoje\") e pedido de link ou Pix são sinais fortes de golpe." },
-      { "texto": "Diz que o governo ou um banco está liberando dinheiro, benefício ou indenização?", "peso": 3, "motivo": "Governo e bancos não anunciam dinheiro liberado em vídeo com link. Isso é golpe muito comum." },
-      { "texto": "A boca, a voz ou o rosto parecem estranhos, robóticos ou fora de sincronia?", "peso": 2, "motivo": "Voz robótica ou boca fora do tempo pode ser vídeo feito por computador." }
+      { "texto": "Aparece uma pessoa famosa, médico ou apresentador vendendo algum produto?", "peso": 2, "motivo": "Famosos e médicos de verdade quase nunca vendem produto milagroso em vídeo de rede social. Golpistas copiam o rosto e a voz deles.", "porque": "Usa famoso ou médico para vender." },
+      { "texto": "O vídeo promete cura, emagrecimento rápido ou dinheiro fácil?", "peso": 3, "motivo": "Promessa de cura, emagrecer rápido ou ganhar dinheiro fácil é a isca mais comum de golpe.", "porque": "Promete cura ou dinheiro fácil." },
+      { "texto": "Pede para clicar em link, mandar Pix, ou fala em desconto \"só hoje\"?", "peso": 3, "motivo": "Pressa (\"só hoje\") e pedido de link ou Pix são sinais fortes de golpe.", "porque": "Pede link, Pix ou tem pressa." },
+      { "texto": "Diz que o governo ou um banco está liberando dinheiro, benefício ou indenização?", "peso": 3, "motivo": "Governo e bancos não anunciam dinheiro liberado em vídeo com link. Isso é golpe muito comum.", "porque": "Diz que estão liberando dinheiro." },
+      { "texto": "A boca, a voz ou o rosto parecem estranhos, robóticos ou fora de sincronia?", "peso": 2, "motivo": "Voz robótica ou boca fora do tempo pode ser vídeo feito por computador.", "porque": "A voz ou o rosto parecem falsos." }
     ],
+    "passos": ["Não clique e não compre", "Confira no site oficial"],
+    "porqueLinkForaDaRede": "O link não é de rede de vídeo.",
+    "porqueLinkSuspeito": "O link é falso ou encurtado.",
+    "porqueNormal": "Não achamos sinais de golpe no vídeo.",
     "plataformas": [
       { "nome": "Instagram", "dominios": ["instagram.com", "instagr.am"] },
       { "nome": "TikTok", "dominios": ["tiktok.com"] },

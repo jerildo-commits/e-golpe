@@ -1,6 +1,6 @@
 // Service worker do app. Ao mudar html/css/js, suba a VERSAO para os celulares baixarem o novo.
 // Ao mudar aqui, mude também VERSAO_APP no app.js (mesmo número).
-const VERSAO = 'v16';
+const VERSAO = 'v17';
 const CACHE_APP = 'golpe-app-' + VERSAO;
 const CACHE_EXTRA = 'golpe-extra'; // Tesseract e dados de idioma (não precisa limpar a cada versão)
 
@@ -75,6 +75,10 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
+
+  // Áudios do resultado: o navegador busca direto (o iPhone pede pedaços do arquivo e o cache não responde bem a isso).
+  // Sem internet, o app usa a voz do celular no lugar.
+  if (url.origin === location.origin && url.pathname.includes('/audios/')) return;
 
   // Arquivos do próprio app: cache primeiro
   if (url.origin === location.origin) {

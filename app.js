@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 16;
+const VERSAO_APP = 17;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -122,7 +122,7 @@ function mostrarTela(id) {
   document.body.dataset.tela = id;
   if (id === 'tela-video') iniciarVideo();
   if (id === 'tela-contatos') montarFormContatos();
-  window.speechSynthesis && speechSynthesis.cancel();
+  pararFala();
   window.scrollTo(0, 0);
   const titulo = document.querySelector('#' + id + ' h2, #' + id + ' .pergunta');
   if (titulo) { titulo.tabIndex = -1; titulo.focus({ preventScroll: true }); }
@@ -175,7 +175,8 @@ function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais, curto) {
   document.getElementById('res-alerta').hidden = nivel === 'normal';
   document.getElementById('alerta-aviso').hidden = true;
   document.getElementById('alerta-previa').hidden = true;
-  // Lê só a versão curta: título, por quê e os passos.
+  // Lê só a versão curta: título, por quê e os passos (cada frase tem um áudio gravado no ElevenLabs).
+  falasResultado = [r.titulo, ...porques, 'O que fazer agora:', ...passos];
   textoParaOuvir = [r.titulo + '.', ...porques, 'O que fazer agora:', ...passos.map(p => p + '.')].join(' ');
   mostrarTela('tela-resultado');
 }
@@ -303,6 +304,65 @@ function escolherVoz() {
   return vozes.sort((a, b) => nota(b) - nota(a))[0] || null;
 }
 if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+
+// ---------- voz gravada (ElevenLabs) para o resultado ----------
+// Cada frase curta tem um arquivo audios/<frase-sem-acento>.mp3. Se faltar algum (ou estiver sem internet),
+// só aquela frase sai com a voz do celular. Um único <audio> é reutilizado: o iPhone só deixa tocar em
+// sequência se for o mesmo elemento que a pessoa "liberou" ao tocar no botão.
+let falasResultado = [];
+let filaFalas = [];
+let tocando = false;
+const audioEl = typeof Audio !== 'undefined' ? new Audio() : null;
+
+function nomeAudio(texto) {
+  return normalizar(texto).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function atualizarBotaoOuvir() {
+  const b = document.getElementById('btn-ouvir');
+  if (b) b.textContent = tocando ? '⏹ Parar' : '🔊 Ouvir';
+}
+
+function pararFala() {
+  tocando = false;
+  filaFalas = [];
+  if (audioEl) { audioEl.onended = audioEl.onerror = null; audioEl.pause(); }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  atualizarBotaoOuvir();
+}
+
+function falarComCelular(texto, depois) {
+  if (!('speechSynthesis' in window)) { depois(); return; }
+  const fala = new SpeechSynthesisUtterance(texto);
+  fala.lang = 'pt-BR'; fala.rate = 0.95;
+  const voz = escolherVoz(); if (voz) fala.voice = voz;
+  fala.onend = depois; fala.onerror = depois;
+  speechSynthesis.speak(fala);
+}
+
+function tocarProxima() {
+  if (!tocando) return;
+  const texto = filaFalas.shift();
+  if (texto === undefined) { pararFala(); return; }
+  let feito = false;
+  const seguir = () => { if (feito) return; feito = true; tocarProxima(); };
+  const reserva = () => { if (feito) return; feito = true; if (tocando) falarComCelular(texto, tocarProxima); };
+  if (!audioEl) { reserva(); return; }
+  audioEl.onended = seguir;
+  audioEl.onerror = reserva;
+  audioEl.src = 'audios/' + nomeAudio(texto) + '.mp3';
+  const p = audioEl.play();
+  if (p && p.catch) p.catch(reserva);
+}
+
+function ouvirResultado() {
+  if (tocando) { pararFala(); return; }
+  if (!falasResultado.length) return;
+  tocando = true;
+  filaFalas = [...falasResultado];
+  atualizarBotaoOuvir();
+  tocarProxima();
+}
 
 function ouvir(texto) {
   if (!('speechSynthesis' in window)) return; // sem leitura em voz, os botões 🔊 ficam escondidos
@@ -1033,10 +1093,8 @@ function ligarBotoes() {
   // Ao digitar ou colar na caixa, o aviso vermelho some.
   ['texto-msg', 'texto-video', 'texto-print'].forEach(id =>
     document.getElementById(id).addEventListener('input', () => erroCampo(id, '')));
-  if (!('speechSynthesis' in window)) {
-    document.getElementById('btn-ouvir').hidden = true;
-    document.getElementById('btn-ouvir-pergunta').hidden = true;
-  }
+  // Sem voz do celular: o "Ouvir" do resultado continua (usa os áudios gravados); o da pergunta do vídeo some.
+  if (!('speechSynthesis' in window)) document.getElementById('btn-ouvir-pergunta').hidden = true;
   document.getElementById('btn-video-anterior').addEventListener('click', voltarPerguntaVideo);
   document.getElementById('btn-verificar').addEventListener('click', () => {
     const texto = document.getElementById('texto-msg').value;
@@ -1056,7 +1114,7 @@ function ligarBotoes() {
     comecarPerguntasVideo();
   });
   document.getElementById('btn-video-sem-link').addEventListener('click', () => { videoTexto = ''; comecarPerguntasVideo(); });
-  document.getElementById('btn-ouvir').addEventListener('click', () => ouvir());
+  document.getElementById('btn-ouvir').addEventListener('click', ouvirResultado);
   document.getElementById('btn-ouvir-pergunta').addEventListener('click', () => ouvir(document.getElementById('video-pergunta').textContent));
   document.getElementById('foto-print').addEventListener('change', aoEscolherFoto);
   document.getElementById('foto-camera').addEventListener('change', aoEscolherFoto);

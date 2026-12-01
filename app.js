@@ -5,11 +5,12 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 17;
+const VERSAO_APP = 18;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
-const URL_APP = 'https://jerildo-commits.github.io/e-golpe/';
+// Endereço curto (Cloudflare Pages, só redireciona para o GitHub). Usado em "Mandar o app" e no cartão de alerta.
+const URL_APP = 'https://egolpe.pages.dev';
 const PERFIL_IG = '@jerildooficial';
 const MSG_MANDAR_APP = 'Instala o app ' + NOME_APP + ' no seu celular: ele avisa se uma mensagem é golpe. É grátis e não pede cadastro.\n' + URL_APP;
 // Endereço do intermediário da IA (Cloudflare Worker). Vazio = sem IA: o app usa só as regras.

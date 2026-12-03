@@ -38,7 +38,7 @@
     <section id="tela-inicio" class="tela">
       <button class="verificar" data-ir="tela-escolha">
         <span class="circulo c-branco"><svg aria-hidden="true"><use href="#i-lupa"/></svg></span>
-        Ver se é golpe
+        Veja se é golpe
         <small>Mensagem, foto ou vídeo</small>
       </button>
       <!-- Golpes da semana: o nome do mais novo e o selo NOVO são preenchidos pelo app.js -->
@@ -96,7 +96,7 @@
       <button class="btn grande" id="btn-falar" hidden>🎤 Ou fale a mensagem em voz alta</button>
       <p id="falar-status" class="rotulo" role="status" hidden></p>
       <p class="erro" id="erro-texto-msg" role="alert" hidden></p>
-      <button class="btn grande verde" id="btn-verificar">✅ Ver se é golpe</button>
+      <button class="btn grande verde" id="btn-verificar">✅ Verificar</button>
       <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
@@ -116,10 +116,11 @@
       </div>
       <p id="print-erro" class="erro" hidden></p>
       <div id="print-texto-box" hidden>
-        <label for="texto-print" class="rotulo">Foi isto que o app leu. Se tiver alguma palavra errada, pode corrigir:</label>
-        <textarea id="texto-print" rows="6"></textarea>
+        <p class="aviso">✅ Pronto! O app já leu a foto. Agora é só tocar no botão.</p>
+        <!-- O texto lido fica guardado aqui, mas não aparece na tela. -->
+        <textarea id="texto-print" rows="6" hidden aria-hidden="true" tabindex="-1"></textarea>
         <p class="erro" id="erro-texto-print" role="alert" hidden></p>
-        <button class="btn grande verde" id="btn-verificar-print">✅ Ver se é golpe</button>
+        <button class="btn grande verde" id="btn-verificar-print">✅ Verificar</button>
       </div>
       <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
@@ -248,7 +249,7 @@
 
   <footer class="rodape">
     <button class="btn secundario compartilhar" id="btn-mandar-app">📤 Mandar este app para alguém</button>
-    <p class="autor">Feito pelo Jerildo · <a id="link-ig" href="https://www.instagram.com/jerildooficial/" target="_blank" rel="noopener">Instagram @jerildooficial</a></p>
+    <p class="autor">Feito por <a id="link-ig" href="https://www.instagram.com/jerildooficial/" target="_blank" rel="noopener">@jerildooficial</a></p>
     <p id="aviso-offline" class="aviso-offline" hidden>⚠️ Sem internet: usando a última lista de golpes salva.</p>
     <button class="btn-link" data-ir="tela-sobre">ℹ️ Sobre o app</button>
   </footer>

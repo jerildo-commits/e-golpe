@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 18;
+const VERSAO_APP = 19;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -575,7 +575,7 @@ function botaoVideo(g, texto) {
   const frag = document.createDocumentFragment();
   const b = document.createElement('button');
   b.className = 'btn grande video';
-  b.textContent = texto || '▶️ Ver vídeo do Jerildo';
+  b.textContent = texto || '▶️ Ver vídeo';
   b.addEventListener('click', () => abrirVideo(g.video, g.youtube));
   frag.appendChild(b);
   const p = document.createElement('p');
@@ -1121,7 +1121,7 @@ function ligarBotoes() {
   document.getElementById('foto-camera').addEventListener('change', aoEscolherFoto);
   document.getElementById('btn-verificar-print').addEventListener('click', () => {
     const texto = document.getElementById('texto-print').value;
-    if (!texto.trim()) { erroCampo('texto-print', 'A caixa está vazia. Escolha outro print ou escreva a mensagem.'); return; }
+    if (!texto.trim()) { erroCampo('texto-print', 'Não consegui ler essa foto. Escolha outra foto, ou copie e cole a mensagem.'); return; }
     ultimaVerificacao = 'tela-print';
     textoSuspeito = texto;
     textoParaIA = texto; estadoIA = null;

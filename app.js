@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 21;
+const VERSAO_APP = 22;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -116,6 +116,8 @@ function analisarMensagem(texto) {
 
 // ---------- telas ----------
 function mostrarTela(id) {
+  // Versão nova esperando: voltar ao início é o momento seguro para trocar.
+  if (id === 'tela-inicio' && atualizacaoPendente) { aplicarAtualizacao(); return; }
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id; });
   // Botão "🏠 Início" no topo: sempre no mesmo lugar, em todas as telas menos no início.
   document.getElementById('btn-topo-inicio').hidden = id === 'tela-inicio';
@@ -1005,10 +1007,22 @@ function mostrarVersao() {
   }
 }
 
-function mostrarFaixaAtualizar() {
-  const faixa = document.getElementById('faixa-atualizar');
-  faixa.hidden = false;
-  document.getElementById('versao-status').hidden = true;
+// ---------- atualização automática ----------
+// A versão nova é baixada em segundo plano (sw.js). Para aparecer, a página precisa recarregar.
+// Idosos não entendem "toque para atualizar", então o app recarrega sozinho, mas só quando
+// não atrapalha: na tela inicial, ao sair do app, ou quando a pessoa pediu ("Verificar se está atualizado").
+let atualizacaoPendente = false;
+let atualizacaoPedida = false;
+let recarregando = false;
+
+function aplicarAtualizacao() {
+  if (recarregando) return;
+  recarregando = true;
+  location.reload();
+}
+
+function momentoSeguroParaAtualizar() {
+  return document.body.dataset.tela === 'tela-inicio' || document.visibilityState === 'hidden' || atualizacaoPedida;
 }
 
 async function verificarAtualizacao() {
@@ -1023,11 +1037,15 @@ async function verificarAtualizacao() {
     try { REGRAS = await carregarRegras(); montarSemana(); mostrarVersao(); } catch (e) { console.warn(e); }
     const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
     if (reg) {
+      // A pessoa pediu: se chegar versão nova, o app recarrega na hora, mesmo fora do início.
+      atualizacaoPedida = true;
+      if (atualizacaoPendente) { dizer('Versão nova pronta. Atualizando…'); aplicarAtualizacao(); return; }
       await reg.update();
-      if (reg.installing || reg.waiting) { dizer('Baixando a versão nova… aguarde um instante.'); return; }
+      if (reg.installing || reg.waiting) { dizer('Baixando a versão nova… o app vai atualizar sozinho.'); return; }
       // A versão nova pode terminar de instalar logo depois: espera um pouco antes de dizer "atualizado".
       await new Promise(r => setTimeout(r, 1500));
-      if (!document.getElementById('faixa-atualizar').hidden) { status.hidden = true; return; }
+      if (recarregando) return;
+      atualizacaoPedida = false;
     }
     if (regrasOffline) dizer('Não consegui falar com o servidor. Tente de novo mais tarde.');
     else dizer('✅ Seu app está atualizado (versão ' + VERSAO_APP + ').');
@@ -1041,14 +1059,19 @@ async function verificarAtualizacao() {
 
 function ligarAtualizacao() {
   document.getElementById('btn-checar-versao').addEventListener('click', verificarAtualizacao);
-  // Recarrega a página: a versão nova já está guardada no celular.
-  document.getElementById('faixa-atualizar').addEventListener('click', () => location.reload());
   if (!('serviceWorker' in navigator)) return;
-  // Só avisa se já havia uma versão rodando (na 1ª instalação não há o que atualizar).
+  // Na 1ª instalação não há versão antiga na tela: nada a recarregar.
   const tinhaVersao = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinhaVersao) mostrarFaixaAtualizar(); });
-  // App deixado aberto: ao voltar para ele, procura versão nova.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!tinhaVersao) return;
+    atualizacaoPendente = true;
+    if (momentoSeguroParaAtualizar()) aplicarAtualizacao();
+    // Senão, espera: mostrarTela('tela-inicio') ou sair do app aplicam a versão nova.
+  });
   document.addEventListener('visibilitychange', () => {
+    // Saiu do app no meio de algo: troca agora, sem ninguém ver.
+    if (document.visibilityState === 'hidden' && atualizacaoPendente) { aplicarAtualizacao(); return; }
+    // App deixado aberto: ao voltar para ele, procura versão nova.
     if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
   });
 }

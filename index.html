@@ -31,7 +31,6 @@
     <h1 class="nome-app">É Golpe?</h1>
     <p class="sub">Confira antes de cair num golpe</p>
   </header>
-  <button id="faixa-atualizar" class="faixa-atualizar" hidden>🔄 O app tem novidades. Toque aqui para atualizar.</button>
 
   <main>
     <!-- TELA INICIAL: um botão só para verificar (a escolha do tipo vem depois) -->
@@ -168,12 +167,13 @@
         <h2 class="res-titulo" id="res-titulo"></h2>
         <div id="res-porque" class="res-porque"></div>
       </div>
+      <!-- Ouvir logo abaixo do resultado: aparece sem rolar, para quem tem dificuldade de ler. -->
+      <button class="btn grande ouvir" id="btn-ouvir">🔊 Ouvir</button>
       <div class="passos-box">
         <h3>O que fazer agora:</h3>
         <ol id="res-passos" class="passos-curtos"></ol>
       </div>
       <div id="res-contatos" hidden></div>
-      <button class="btn grande ouvir" id="btn-ouvir">🔊 Ouvir</button>
       <!-- Análise com IA: só aparece no 🟡, e só envia se a pessoa tocar (app.js) -->
       <div id="res-ia" class="ia-box" role="status" hidden>
         <h3 id="ia-titulo"></h3>

@@ -9,6 +9,7 @@
   --texto: #1B1F2A;
   --texto-suave: #4B5163;
   --borda: #D9D4CA;
+  --borda-botao: #857F73;    /* contorno de tudo que se toca: 3,7–4,0:1 (mínimo 3:1) */
 
   --topo: #0B3D91;           /* azul profundo do topo */
   --topo-texto: #FFFFFF;
@@ -51,6 +52,7 @@
     --texto: #E8EAF0;
     --texto-suave: #B7BECC;
     --borda: #343D50;
+    --borda-botao: #717E9B;   /* 3,8–4,4:1 */
 
     --topo: #10264D;          /* azul bem escuro: o topo não se mistura com os cartões */
     --topo-texto: #E8EAF0;
@@ -200,12 +202,12 @@ label.btn { cursor: pointer; }
 .btn.secundario {
   background: transparent;
   color: var(--texto);
-  border: 2px solid var(--borda);
+  border: 2px solid var(--borda-botao);
   min-height: 64px;
   font-size: 1.05rem;
 }
 .btn.verde { background: var(--seguro); color: var(--seguro-texto); }
-.btn.ouvir, .btn.claro { background: var(--cartao); color: var(--texto); border: 2px solid var(--borda); }
+.btn.ouvir, .btn.claro { background: var(--cartao); color: var(--texto); border: 2px solid var(--borda-botao); }
 .btn.video, .btn.alerta { background: var(--alerta); color: var(--alerta-texto); }
 .btn.whats { background: var(--whats); color: var(--seguro-texto); }
 
@@ -217,7 +219,7 @@ label.btn { cursor: pointer; }
 .colar-limpar { display: flex; gap: 12px; }
 .colar-limpar .btn { min-height: 64px; font-size: 1.05rem; }
 .btn.colar { flex: 3; }
-.btn.limpar { flex: 2; white-space: nowrap; padding: 0 12px; background: var(--cartao); color: var(--texto); border: 2px solid var(--borda); }
+.btn.limpar { flex: 2; white-space: nowrap; padding: 0 12px; background: var(--cartao); color: var(--texto); border: 2px solid var(--borda-botao); }
 
 /* ---------- v15: ícones desenhados em círculos ---------- */
 .circulo {
@@ -264,7 +266,7 @@ label.btn { cursor: pointer; }
 .pequeno {
   display: flex; align-items: center; gap: 8px; padding: 10px; min-height: 60px;
   font: inherit; font-size: .95rem; font-weight: 700; line-height: 1.2; text-align: left;
-  color: var(--texto); background: var(--cartao-2); border: none; border-radius: 16px; cursor: pointer;
+  color: var(--texto); background: var(--cartao-2); border: 2px solid var(--borda-botao); border-radius: 16px; cursor: pointer;
 }
 .pequeno .circulo { width: 40px; height: 40px; box-shadow: none; }
 @container (max-width: 15em) { .pequeno { grid-column: 1 / -1; } }
@@ -276,7 +278,7 @@ h2.centro { text-align: center; font-size: 1.45rem; margin: 4px 0 14px; }
   display: flex; align-items: center; gap: 14px; width: 100%;
   min-height: 112px; margin: 0 0 12px; padding: 14px;
   font: inherit; text-align: left; color: var(--texto);
-  background: var(--cartao); border: 3px solid var(--borda); border-radius: 22px; cursor: pointer;
+  background: var(--cartao); border: 3px solid var(--borda-botao); border-radius: 22px; cursor: pointer;
 }
 .opcao .circulo { width: 72px; height: 72px; }
 .opcao-textos { min-width: 0; overflow-wrap: anywhere; }
@@ -367,7 +369,7 @@ textarea:focus, input:focus { border-color: var(--acao); }
 }
 
 /* v16: o resto fica escondido em "Ver mais detalhes" */
-.detalhes { margin: 6px 0 16px; border: 2px solid var(--borda); border-radius: 16px; padding: 0 14px; }
+.detalhes { margin: 6px 0 16px; border: 2px solid var(--borda-botao); border-radius: 16px; padding: 0 14px; }
 .detalhes summary {
   cursor: pointer; list-style: none; min-height: 56px;
   display: flex; align-items: center; gap: 10px;
@@ -436,7 +438,7 @@ progress { width: 100%; height: 22px; accent-color: var(--acao); }
   color: var(--texto-suave);
   text-align: center;
 }
-.rodape .btn.compartilhar { margin: 0 0 16px; background: var(--cartao); color: var(--texto); border: 2px solid var(--borda); }
+.rodape .btn.compartilhar { margin: 0 0 16px; background: var(--cartao); color: var(--texto); border: 2px solid var(--borda-botao); }
 .rodape .autor { font-size: 1rem; margin-top: 10px; }
 .rodape a { color: var(--acao); font-weight: 700; }
 .aviso-offline { color: var(--suspeito); font-weight: 700; }

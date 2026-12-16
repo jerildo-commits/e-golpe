@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 22;
+const VERSAO_APP = 23;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -44,34 +44,55 @@ function contemTermo(textoNorm, termo) {
 
 // ---------- links ----------
 function acharLinks(textoOriginal) {
-  const re = /\b((?:https?:\/\/|www\.)[^\s]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|br|xyz|top|online|site|click|info|shop|live|buzz|icu|vip|store|fun|ly|gd|co|at|me|io|cc|ee|dev|ai)(?:\/[^\s]*)?)/gi;
-  return (textoOriginal.match(re) || []).filter(l => !/@/.test(l));
+  const re = /\b((?:https?:\/\/|www\.)[^\s]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|br|xyz|top|online|site|click|info|shop|live|buzz|icu|vip|store|fun|ly|gd|co|at|me|io|cc|ee|dev|ai|app)(?:\/[^\s]*)?)/gi;
+  const links = [];
+  for (const m of textoOriginal.matchAll(re)) {
+    // Parte de um e-mail (nome@site.com): não é link. O @ dentro de um link continua valendo (TikTok, endereço disfarçado).
+    const semInicio = !/^(https?:\/\/|www\.)/i.test(m[0]);
+    if (semInicio && (textoOriginal[m.index - 1] === '@' || textoOriginal[m.index + m[0].length] === '@')) continue;
+    links.push(m[0]);
+  }
+  return links;
+}
+
+// Só a parte do site, antes da primeira barra.
+function enderecoDe(link) {
+  return link.toLowerCase().replace(/^https?:\/\//, '').split(/[\/\\?#]/)[0];
 }
 
 function hostDe(link) {
-  let s = link.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
-  return s.split(/[\/?#:]/)[0].replace(/[.,;!)]+$/, '');
+  // Em "https://caixa.gov.br@site-falso.com", o site de verdade é o que vem DEPOIS do @.
+  const s = enderecoDe(link).split('@').pop().replace(/^www\./, '');
+  return s.split(':')[0].replace(/[.,;!)]+$/, '');
 }
 
 function avaliarLink(link, cfg) {
   const host = hostDe(link);
+  if (enderecoDe(link).includes('@')) return { suspeito: true, host }; // site disfarçado com @
   const oficial = cfg.dominiosOficiais.some(d => host === d || host.endsWith('.' + d));
   if (oficial) return { suspeito: false, oficial: true, host };
   if (cfg.encurtadores.some(e => host === e || host.endsWith('.' + e))) return { suspeito: true, host };
   if (cfg.finaisSuspeitos.some(f => host.endsWith(f))) return { suspeito: true, host };
   const partes = host.split(/[.\-]/);
+  const semTraco = host.replace(/-/g, ''); // banco-do-brasil… = bancodobrasil
   const imita = cfg.marcasImitadas.some(m =>
-    m.length <= 3 ? partes.includes(m) : partes.some(p => p.includes(m)));
+    m.length <= 3 ? partes.includes(m) : partes.some(p => p.includes(m)) || (m.length > 8 && semTraco.includes(m)));
   return { suspeito: imita, host };
 }
 
 // ---------- detector de mensagem ----------
+// "padroes" (opcional no golpes.json): frases com partes que mudam, como "me ajuda com 850 reais".
+function contemPadrao(textoNorm, padrao) {
+  try { return new RegExp(padrao).test(textoNorm); }
+  catch (e) { console.warn('padrão inválido no golpes.json:', padrao); return false; }
+}
+
 function analisarMensagem(texto) {
   const norm = normalizar(texto);
   const achados = []; // { id, peso, motivo, fazer }
 
   for (const s of REGRAS.sinais) {
-    if (s.termos.some(t => contemTermo(norm, t))) {
+    if (s.termos.some(t => contemTermo(norm, t)) || (s.padroes || []).some(p => contemPadrao(norm, p))) {
       achados.push({ id: s.id, peso: s.peso, motivo: s.motivo, fazer: s.fazer, porque: s.porque, passos: s.passos });
     }
   }
@@ -115,7 +136,25 @@ function analisarMensagem(texto) {
 }
 
 // ---------- telas ----------
-function mostrarTela(id) {
+// O botão Voltar do celular volta uma tela (e não sai do app): cada tela entra no histórico.
+// state = { tela, n: quantas telas depois do início, p: número da pergunta (só no vídeo) }
+function estadoAtual() { return history.state && history.state.tela ? history.state : { tela: 'tela-inicio', n: 0 }; }
+
+function guardarNoHistorico(tela, p) {
+  const atual = estadoAtual();
+  history.pushState({ tela, p, n: atual.n + 1 }, '');
+}
+
+function aoVoltar(ev) {
+  const e = ev.state && ev.state.tela ? ev.state : { tela: 'tela-inicio', n: 0 };
+  const jaNaTela = document.body.dataset.tela === e.tela;
+  if (e.tela === 'tela-inicio' && jaNaTela) return; // já mostrado por mostrarTela('tela-inicio')
+  if (!jaNaTela) mostrarTela(e.tela, true);
+  if (e.tela === 'tela-video') restaurarVideo(e.p);
+}
+
+function mostrarTela(id, peloVoltar) {
+  const antes = document.body.dataset.tela;
   // Versão nova esperando: voltar ao início é o momento seguro para trocar.
   if (id === 'tela-inicio' && atualizacaoPendente) { aplicarAtualizacao(); return; }
   document.querySelectorAll('.tela').forEach(t => { t.hidden = t.id !== id; });
@@ -123,7 +162,14 @@ function mostrarTela(id) {
   document.getElementById('btn-topo-inicio').hidden = id === 'tela-inicio';
   // No início, "Mandar o app" já tem botão próprio: o do rodapé some ali para não repetir.
   document.body.dataset.tela = id;
-  if (id === 'tela-video') iniciarVideo();
+  if (!peloVoltar) {
+    const n = estadoAtual().n;
+    if (id === 'tela-inicio') { if (n > 0) history.go(-n); }
+    else if (id !== antes) guardarNoHistorico(id);
+    if (id === 'tela-video') iniciarVideo();
+  }
+  // Voltou para o resultado depois de cadastrar alguém: o botão "Perguntar para…" já aparece.
+  if (id === 'tela-resultado' && ultimoResultado) montarBotoesContatos(ultimoResultado.nivel);
   if (id === 'tela-contatos') montarFormContatos();
   pararFala();
   window.scrollTo(0, 0);
@@ -160,7 +206,7 @@ function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais, curto) {
   const passos = [...new Set([...(nivel === 'normal' ? [] : (curto.passos || [])), ...(r.passos || [])])].filter(Boolean).slice(0, 2);
   preencherLista('res-passos', passos);
 
-  const listaMotivos = motivos.length ? motivos : ['Não achamos pedido de dinheiro, senha, link estranho nem pressa.'];
+  const listaMotivos = motivos.length ? motivos : ['O app não achou nenhum sinal conhecido. Isso não garante que a mensagem é segura.'];
   const listaFazer = [...new Set([r.fazerPadrao, ...fazer.slice(0, 3)])].filter(Boolean);
 
   preencherLista('res-motivos', listaMotivos);
@@ -194,7 +240,7 @@ function escaparHtml(s) {
   return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
-// ---------- análise completa com IA (só nos casos 🟡, só se a pessoa tocar) ----------
+// ---------- análise completa com IA (casos 🟡 e 🟢, só se a pessoa tocar) ----------
 // O texto sai do celular SEM telefone, CPF, e-mail, cartão e números longos.
 // Se a IA não responder (sem internet, limite do dia, erro), o resultado das regras continua valendo.
 let textoParaIA = '';          // mensagem da última verificação (vazio no vídeo)
@@ -208,6 +254,7 @@ function limparDados(texto) {
     .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, '[chave pix]')
     .replace(/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, '[CNPJ]')
     .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[CPF]')
+    .replace(/\b\d{1,2}\.\d{3}\.\d{3}-?[\dx]\b/gi, '[RG]')
     .replace(/\b(?:\d{4}[ .-]?){3}\d{1,4}\b/g, '[cartão]')
     .replace(/(?:\+?55[\s.-]?)?\(?\b\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/g, '[telefone]')
     .replace(/\b9?\d{4}[\s.-]\d{4}\b/g, '[telefone]')
@@ -216,7 +263,7 @@ function limparDados(texto) {
 
 function montarCaixaIA(nivel) {
   const box = document.getElementById('res-ia');
-  const pode = URL_IA && textoParaIA && (nivel === 'suspeito' || estadoIA);
+  const pode = URL_IA && textoParaIA && (nivel !== 'golpe' || estadoIA);
   box.hidden = !pode;
   if (!pode) return;
   const titulo = document.getElementById('ia-titulo');
@@ -224,8 +271,9 @@ function montarCaixaIA(nivel) {
   const btn = document.getElementById('btn-ia');
   if (estadoIA) {
     box.className = 'ia-box feita';
-    titulo.textContent = estadoIA.nivel === 'golpe' ? '🤖 A IA confirmou: é golpe'
-      : estadoIA.nivel === 'suspeito' ? '🤖 A IA também desconfiou'
+    titulo.textContent = estadoIA.nivel === 'golpe' ? (estadoIA.eraNormal ? '🤖 A IA achou sinais de golpe' : '🤖 A IA confirmou: é golpe')
+      : estadoIA.nivel === 'suspeito' ? (estadoIA.eraNormal ? '🤖 A IA desconfiou' : '🤖 A IA também desconfiou')
+      : estadoIA.eraNormal ? '🤖 A IA também não achou sinais'
       : '🤖 A IA achou que talvez não seja golpe';
     texto.textContent = estadoIA.motivo + (estadoIA.nivel === 'normal' ? ' Mesmo assim, confirme antes de mandar dinheiro.' : '');
     btn.hidden = true;
@@ -235,7 +283,7 @@ function montarCaixaIA(nivel) {
   titulo.textContent = '🤖 Quer uma análise mais completa?';
   texto.textContent = ultimoResultado && ultimoResultado.curto && ultimoResultado.curto.tipo === 'video'
     ? 'Uma inteligência artificial olha o link, a legenda e as suas respostas e dá uma segunda opinião. Ela não assiste o vídeo.'
-    : 'Uma inteligência artificial lê a mensagem e dá uma segunda opinião. Seus números de telefone, CPF e e-mail são apagados antes de enviar.';
+    : 'Uma inteligência artificial lê a mensagem e dá uma segunda opinião. Telefone, CPF e e-mail são apagados antes de enviar. O resto da mensagem vai, inclusive nomes.';
   btn.hidden = false; btn.disabled = false;
   btn.textContent = '🤖 Sim, analisar melhor';
 }
@@ -265,11 +313,12 @@ async function analisarComIA() {
   } finally { clearTimeout(timer); }
 }
 
-// A IA pode SUBIR para 🔴 ou manter 🟡. Nunca desce para 🟢: errar para o lado do cuidado é mais seguro.
+// A IA pode SUBIR o nível ou manter. Nunca desce (🟡 não vira 🟢): errar para o lado do cuidado é mais seguro.
 function aplicarIA(r) {
   const antes = ultimoResultado;
-  estadoIA = r;
-  const nivel = r.nivel === 'golpe' ? 'golpe' : 'suspeito';
+  const eraNormal = antes.nivel === 'normal';
+  estadoIA = { ...r, eraNormal };
+  const nivel = r.nivel === 'golpe' ? 'golpe' : (eraNormal && r.nivel === 'normal') ? 'normal' : 'suspeito';
   const sinalIA = (REGRAS.sinais.find(s => s.id === r.sinal) || {});
   const nomeIA = sinalIA.nome || (r.sinal === 'link' ? 'Link estranho' : '');
   const motivos = ['🤖 ' + r.motivo, ...antes.motivos.filter(m => m !== '🤖 ' + r.motivo)];
@@ -277,7 +326,13 @@ function aplicarIA(r) {
   const nomes = [...new Set([nomeIA, ...antes.nomes].filter(Boolean))];
   const sinais = [...new Set([r.sinal, ...(antes.sinais || [])].filter(Boolean))];
   // A tela curta (porquê e passos) continua com as frases fixas do app; a frase da IA aparece na caixa da IA.
-  mostrarResultado(nivel, motivos, fazer, antes.dica, nomes, sinais, antes.curto);
+  // Saiu do 🟢: as regras não tinham porquê, então usa o do sinal que a IA apontou.
+  let curto = antes.curto;
+  if (eraNormal && nivel !== 'normal') {
+    const base = r.sinal === 'link' ? { porque: REGRAS.links.porqueComum, passos: REGRAS.links.passos } : sinalIA;
+    curto = { ...curto, porques: [base.porque || 'A IA achou sinais de golpe.'], passos: base.passos || [] };
+  }
+  mostrarResultado(nivel, motivos, fazer, antes.dica, nomes, sinais, curto);
 }
 
 // Vídeo: a IA não assiste o vídeo. Ela recebe o link, a legenda e as respostas SIM/NÃO da pessoa.
@@ -383,15 +438,29 @@ function ouvir(texto) {
 let videoIndice = 0;
 let videoRespostas = [];
 
-let videoTexto = ''; // link e legenda do vídeo (colados ou recebidos pelo Compartilhar)
+let videoTexto = '';    // link e legenda do vídeo desta verificação
+let videoRecebido = ''; // o que chegou pelo botão Compartilhar (usado uma vez só)
 
 function iniciarVideo() {
   videoIndice = 0;
   videoRespostas = [];
-  if (videoTexto) { comecarPerguntasVideo(); return; }
+  videoTexto = videoRecebido; videoRecebido = ''; // sempre do zero: o vídeo anterior não volta
+  if (videoTexto) { comecarPerguntasVideo(); history.replaceState({ ...estadoAtual(), p: 0 }, ''); return; }
   document.getElementById('texto-video').value = '';
   document.getElementById('video-etapa-link').hidden = false;
   document.getElementById('video-etapa-perguntas').hidden = true;
+}
+
+// Voltar do celular dentro do vídeo: volta uma pergunta, ou volta para a parte do link.
+function restaurarVideo(p) {
+  if (p === undefined) {
+    document.getElementById('video-etapa-link').hidden = false;
+    document.getElementById('video-etapa-perguntas').hidden = true;
+    return;
+  }
+  videoIndice = Math.min(p, videoRespostas.length, REGRAS.video.perguntas.length - 1);
+  videoRespostas.length = videoIndice;
+  comecarPerguntasVideo();
 }
 
 function comecarPerguntasVideo() {
@@ -452,6 +521,12 @@ function analisarTextoVideo(texto) {
   return { pontos, achados, plataforma };
 }
 
+function entrarNasPerguntas() {
+  videoIndice = 0; videoRespostas = [];
+  guardarNoHistorico('tela-video', 0);
+  comecarPerguntasVideo();
+}
+
 function mostrarPerguntaVideo() {
   const perguntas = REGRAS.video.perguntas;
   document.getElementById('video-progresso').textContent = 'Pergunta ' + (videoIndice + 1) + ' de ' + perguntas.length;
@@ -460,22 +535,18 @@ function mostrarPerguntaVideo() {
 }
 
 function voltarPerguntaVideo() {
-  if (videoIndice === 0) return;
-  videoIndice--;
-  videoRespostas.pop();
-  mostrarPerguntaVideo();
+  if (videoIndice > 0) history.back(); // quem volta a pergunta é o aoVoltar → restaurarVideo
 }
 
 function responderVideo(sim) {
   videoRespostas.push(sim);
   videoIndice++;
-  if (videoIndice < REGRAS.video.perguntas.length) { mostrarPerguntaVideo(); return; }
+  if (videoIndice < REGRAS.video.perguntas.length) { guardarNoHistorico('tela-video', videoIndice); mostrarPerguntaVideo(); return; }
   const r = analisarVideo(videoRespostas, videoTexto);
   // Para "Perguntar para [nome]": diz de onde é o vídeo, mas NUNCA manda o link do golpe adiante.
   textoSuspeito = 'Vi um vídeo ' + (r.plataforma ? 'no ' + r.plataforma : 'na internet') + '.';
   // No 🟡 a pessoa pode pedir a análise da IA (link + legenda + respostas). Se a IA falhar, fica o resultado das regras.
   textoParaIA = descreverVideoParaIA(videoRespostas, videoTexto); estadoIA = null;
-  videoTexto = '';
   mostrarResultado(r.nivel, r.motivos, r.fazer, REGRAS.video.dica, r.nomes, [], { tipo: 'video', porques: r.porques, passos: r.passos });
 }
 
@@ -527,7 +598,7 @@ async function lerCompartilhado() {
     return null;
   }
   // Tira os dados da barra de endereço: se recarregar, não repete, e nada fica no histórico.
-  history.replaceState(null, '', location.pathname);
+  history.replaceState({ tela: 'tela-inicio', n: 0 }, '', location.pathname);
   return { texto, imagem };
 }
 
@@ -543,7 +614,7 @@ function abrirCompartilhado(c) {
   if (!c.texto) return;
   const links = acharLinks(c.texto);
   if (links.some(l => plataformaDe(l))) {  // link de Instagram, TikTok, YouTube… → perguntas do vídeo
-    videoTexto = c.texto; ultimaVerificacao = 'tela-video'; mostrarTela('tela-video');
+    videoRecebido = c.texto; ultimaVerificacao = 'tela-video'; mostrarTela('tela-video');
     return;
   }
   // mensagem (do WhatsApp, SMS, e-mail…) → já mostra o resultado
@@ -751,8 +822,15 @@ function salvarContato() {
   montarFormContatos('✅ ' + nome + ' foi salvo(a)! Agora, quando ficar na dúvida, é só tocar em "Perguntar para ' + nome + '".');
 }
 
+// O link do golpe não vai clicável para a família: "site.com/x" vira "[link: site ponto com]".
+function esconderLinks(texto) {
+  const links = [...new Set(acharLinks(texto))].sort((a, b) => b.length - a.length);
+  for (const l of links) texto = texto.split(l).join('[link: ' + hostDe(l).split('.').join(' ponto ') + ']');
+  return texto;
+}
+
 function linkWhats(contato) {
-  const trecho = textoSuspeito.trim().slice(0, 1200);
+  const trecho = esconderLinks(textoSuspeito.trim()).slice(0, 1200);
   const msg = 'Oi ' + contato.nome + ', recebi isto e fiquei na dúvida se é golpe. Pode me ajudar a conferir antes de eu fazer qualquer coisa?' +
     (trecho ? '\n\n"' + trecho + '"' : '');
   return 'https://wa.me/55' + numeroWhats(contato.tel) + '?text=' + encodeURIComponent(msg);
@@ -905,13 +983,22 @@ function carregarTesseract() {
   return promessaTesseract;
 }
 
-// Recebe File/Blob/dataURL e devolve o texto lido.
+// Recebe File/Blob/dataURL e devolve { texto, confianca } (confianca: 0 a 100, dada pelo leitor).
 async function lerImagem(imagem, aoProgredir) {
   const T = await carregarTesseract();
   const r = await T.recognize(imagem, 'por', {
     logger: m => { if (aoProgredir && typeof m.progress === 'number') aoProgredir(m.status, m.progress); },
   });
-  return (r.data.text || '').replace(/\n{3,}/g, '\n\n').trim();
+  return { texto: (r.data.text || '').replace(/\n{3,}/g, '\n\n').trim(), confianca: r.data.confidence || 0 };
+}
+
+// Foto mal lida não pode virar 🟢: sem palavras de verdade, ou com muita dúvida do leitor, pede outra foto.
+// Se mesmo assim apareceu sinal de golpe, o aviso vale e a verificação segue.
+function leituraRuim(texto, confianca) {
+  const palavras = normalizar(texto).match(/[a-z]{3,}/g) || [];
+  const boas = palavras.filter(p => /[aeiou]/.test(p) && /[^aeiou]/.test(p));
+  if (boas.length >= 4 && confianca >= 55) return false;
+  return analisarMensagem(texto).nivel === 'normal';
 }
 
 function erroPrint(msg) {
@@ -937,11 +1024,11 @@ async function processarFoto(arq) {
   const etapa = document.getElementById('print-etapa');
   barra.value = 0; etapa.textContent = 'Preparando… (a primeira vez demora um pouco)';
   try {
-    const texto = await lerImagem(arq, (status, p) => {
+    const { texto, confianca } = await lerImagem(arq, (status, p) => {
       if (status === 'recognizing text') { barra.value = Math.round(p * 100); etapa.textContent = barra.value + '%'; }
     });
     document.getElementById('print-lendo').hidden = true;
-    if (!texto) { erroPrint('Não consegui ler nenhuma letra nessa foto. Tente um print mais nítido, ou copie e cole a mensagem.'); return; }
+    if (!texto || leituraRuim(texto, confianca)) { erroPrint('Não consegui ler bem essa foto, então não dá para dizer se é golpe. Tente uma foto mais nítida, só da mensagem, ou copie e cole a mensagem.'); return; }
     document.getElementById('texto-print').value = texto;
     document.getElementById('print-texto-box').hidden = false;
   } catch (e) {
@@ -1133,11 +1220,11 @@ function ligarBotoes() {
   document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(false); });
   document.getElementById('btn-video-continuar').addEventListener('click', () => {
     const texto = document.getElementById('texto-video').value;
-    if (!texto.trim()) { erroCampo('texto-video', 'A caixa está vazia. Toque em "📋 Colar" ou em "Não tenho o link".'); return; }
+    if (!texto.trim()) { erroCampo('texto-video', 'A caixa está vazia. Toque em "📋 Colar" ou em "Não sei pegar o link".'); return; }
     videoTexto = texto;
-    comecarPerguntasVideo();
+    entrarNasPerguntas();
   });
-  document.getElementById('btn-video-sem-link').addEventListener('click', () => { videoTexto = ''; comecarPerguntasVideo(); });
+  document.getElementById('btn-video-sem-link').addEventListener('click', () => { videoTexto = ''; entrarNasPerguntas(); });
   document.getElementById('btn-ouvir').addEventListener('click', ouvirResultado);
   document.getElementById('btn-ouvir-pergunta').addEventListener('click', () => ouvir(document.getElementById('video-pergunta').textContent));
   document.getElementById('foto-print').addEventListener('change', aoEscolherFoto);
@@ -1173,6 +1260,10 @@ function ligarBotoes() {
 document.addEventListener('DOMContentLoaded', async () => {
   document.title = NOME_APP;
   document.querySelectorAll('.nome-app').forEach(el => { el.textContent = NOME_APP; });
+  // Recarregou (ex.: versão nova) no meio do histórico: volta para o começo dele.
+  const n = estadoAtual().n;
+  if (n > 0) history.go(-n); else history.replaceState({ tela: 'tela-inicio', n: 0 }, '');
+  window.addEventListener('popstate', aoVoltar);
   ligarBotoes();
   ligarAtualizacao();
   mostrarVersao();
@@ -1190,7 +1281,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // Para testes no console
-window.GolpeNao = { analisarMensagem, analisarVideo, normalizar, lerImagem, limparDados };
+window.GolpeNao = { analisarMensagem, analisarVideo, normalizar, lerImagem, leituraRuim, limparDados, acharLinks, avaliarLink, esconderLinks };
 
 // Etapa 3: funciona offline e pode ser instalado
 if ('serviceWorker' in navigator) {

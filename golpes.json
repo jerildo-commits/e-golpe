@@ -1,8 +1,10 @@
 {
-  "versao": "2026-12-01",
+  "versao": "2026-12-15",
   "observacao": "Arquivo de regras do app. Pode ser atualizado sem mexer no app. Termos podem ter acento ou nao: o app normaliza tudo.",
   "observacaoVideos": "Em golpesDaSemana: video = link do Instagram, youtube = link do mesmo video no YouTube (abre para quem nao tem Instagram), sinal = id do sinal que liga o golpe ao resultado. canalYoutube abre no rodape para quem nao tem Instagram.",
   "canalYoutube": "",
+
+  "observacaoPadroes": "Campo padroes (opcional) em sinais: expressoes regulares aplicadas ao texto em minusculas e sem acento. Versoes antes da 23 ignoram esse campo.",
 
   "limites": { "golpe": 6, "suspeito": 3 },
 
@@ -21,7 +23,8 @@
       "id": "dinheiro",
       "nome": "Pedido de dinheiro",
       "peso": 3,
-      "termos": ["pix", "chave pix", "faz um pix", "manda um pix", "transferencia", "transferir", "deposito", "depositar", "boleto", "pagar uma conta", "pagar um boleto", "me empresta", "emprestar", "emprestimo", "te devolvo", "devolvo amanha", "preciso de dinheiro", "preciso de uma ajuda", "taxa", "pagamento pendente"],
+      "termos": ["pix", "chave pix", "faz um pix", "manda um pix", "transferencia", "transferir", "deposito", "depositar", "boleto", "pagar uma conta", "pagar um boleto", "me empresta", "emprestar", "emprestimo", "te devolvo", "devolvo amanha", "preciso de dinheiro", "preciso de uma ajuda", "taxa", "pagamento pendente", "te pago amanha", "amanha te pago", "amanha eu te pago", "me ajudar com um valor"],
+      "padroes": ["\\b(ajudar?|arrumar?|arruma|adiantar?|emprestar?|empresta|mandar?|manda|enviar?|envia|depositar?|deposita|preciso de|precisando de|consegue)\\b.{0,30}\\b\\d[\\d.,]*\\s?(mil|reais|conto|contos)\\b", "\\b(ajudar?|arrumar?|arruma|adiantar?|emprestar?|empresta|mandar?|manda|depositar?|deposita|preciso de|precisando de)\\b.{0,30}r\\$ ?\\d", "\\bprecis(o|a|amos) que (voce|vc|o senhor|a senhora) (pague|mande|transfira|deposite)\\b", "\\b(valor|custo|pagar|pagamento) d[aeo] (cirurgia|internacao|fianca|resgate)\\b"],
       "motivo": "A mensagem pede dinheiro (Pix, boleto, transferência ou empréstimo).",
       "fazer": "Não mande Pix nem pague boleto antes de confirmar com a pessoa por telefone.",
       "porque": "Pede dinheiro ou Pix.",
@@ -31,7 +34,7 @@
       "id": "urgencia",
       "nome": "Pressa e ameaça",
       "peso": 2,
-      "termos": ["urgente", "urgencia", "agora mesmo", "o quanto antes", "hoje ainda", "ultimo dia", "ultimas horas", "so hoje", "imediatamente", "rapido", "conta sera bloqueada", "conta bloqueada", "sera bloqueado", "sera cancelado", "sera suspenso", "cpf sera", "nome sujo", "negativado", "evite o bloqueio", "regularize", "prazo final", "compra nao reconhecida", "compra suspeita", "ultimas unidades", "estoque limitado", "promocao relampago", "desconto so hoje", "corra"],
+      "termos": ["urgente", "urgencia", "agora mesmo", "o quanto antes", "hoje ainda", "ultimo dia", "ultimas horas", "so hoje", "imediatamente", "rapido", "conta sera bloqueada", "conta bloqueada", "sera bloqueado", "sera cancelado", "sera suspenso", "cpf sera", "nome sujo", "negativado", "evite o bloqueio", "regularize", "prazo final", "ultimas unidades", "estoque limitado", "promocao relampago", "desconto so hoje", "corra", "acesse agora", "clique agora", "em ate 24 horas", "em 24 horas", "em 24h", "cpf irregular", "cpf suspenso", "cpf cancelado", "vagas limitadas", "evite multa", "evite a multa", "corte sera", "pendencia na receita", "malha fina"],
       "motivo": "A mensagem tem pressa ou ameaça. O golpista quer que você aja sem pensar.",
       "fazer": "Respire. Ninguém sério exige que você resolva tudo em minutos. Pare e pergunte a alguém de confiança.",
       "porque": "Tem pressa ou ameaça.",
@@ -41,7 +44,7 @@
       "id": "dados",
       "nome": "Pedido de dados",
       "peso": 4,
-      "termos": ["senha", "codigo de seguranca", "codigo de verificacao", "codigo que chegou", "codigo que voce recebeu", "codigo por sms", "codigo do sms", "me passa o codigo", "token", "cpf", "numero do cartao", "dados do cartao", "cvv", "data de nascimento", "confirme seus dados", "atualize seus dados", "atualizar cadastro", "validar seus dados"],
+      "termos": ["senha", "codigo de seguranca", "codigo de verificacao", "codigo que chegou", "codigo que voce recebeu", "codigo por sms", "codigo do sms", "me passa o codigo", "token", "cpf", "numero do cartao", "dados do cartao", "cvv", "data de nascimento", "confirme seus dados", "atualize seus dados", "atualizar cadastro", "validar seus dados", "codigo de 6 digitos", "me manda o codigo", "me passa o codigo", "codigo que vai chegar", "mandei um codigo", "enviei um codigo", "codigo por engano", "codigo sem querer", "numero por sms", "vou te mandar um codigo", "vou te enviar um codigo"],
       "motivo": "A mensagem pede senha, código ou documentos. Banco e empresas sérias NUNCA pedem isso por mensagem.",
       "fazer": "Nunca passe senha, código do SMS, CPF ou número do cartão por mensagem.",
       "porque": "Pede senha, código ou documento.",
@@ -51,7 +54,7 @@
       "id": "premio",
       "nome": "Prêmio ou dinheiro fácil",
       "peso": 3,
-      "termos": ["voce ganhou", "foi sorteado", "foi sorteada", "parabens voce", "resgate seu premio", "resgatar premio", "premio", "valores a receber", "dinheiro esquecido", "voce tem direito", "indenizacao", "restituicao", "beneficio liberado", "saque liberado", "liberado para voce", "renda extra", "ganhe dinheiro", "lucro garantido", "brinde", "reais do governo", "dinheiro do governo", "governo esta pagando", "governo vai pagar", "governo liberou", "governo esta liberando", "governo esta dando", "auxilio liberado", "novo auxilio", "novo beneficio", "beneficio do governo", "bolsa familia liberado", "pis liberado", "fgts liberado", "saque do fgts", "saque extraordinario", "consulte se voce tem direito", "veja se voce tem direito", "receba ate", "ganhe ate", "reais na sua conta", "cai na sua conta", "dinheiro na conta"],
+      "termos": ["voce ganhou", "foi sorteado", "foi sorteada", "parabens voce", "resgate seu premio", "resgatar premio", "premio", "valores a receber", "dinheiro esquecido", "voce tem direito", "indenizacao", "restituicao", "beneficio liberado", "saque liberado", "liberado para voce", "renda extra", "ganhe dinheiro", "lucro garantido", "brinde", "reais do governo", "dinheiro do governo", "governo esta pagando", "governo vai pagar", "governo liberou", "governo esta liberando", "governo esta dando", "auxilio liberado", "novo auxilio", "novo beneficio", "beneficio do governo", "bolsa familia liberado", "pis liberado", "fgts liberado", "saque do fgts", "saque extraordinario", "consulte se voce tem direito", "veja se voce tem direito", "receba ate", "ganhe ate", "reais na sua conta", "cai na sua conta", "dinheiro na conta", "valores esquecidos", "dinheiro parado", "saldo a receber", "receber seus valores", "resgatar valores", "restituicao do imposto", "lote da restituicao", "emprestimo aprovado", "credito aprovado", "credito pre aprovado", "credito pre-aprovado", "margem consignavel", "consignado liberado", "limpe seu nome", "limpar seu nome", "quite suas dividas", "quitar suas dividas"],
       "motivo": "A mensagem promete prêmio, benefício ou dinheiro fácil. Isso é isca comum de golpe.",
       "fazer": "Não clique e não pague nenhuma \"taxa\" para receber prêmio. Confira só no site oficial.",
       "porque": "Promete prêmio ou dinheiro fácil.",
@@ -66,6 +69,141 @@
       "fazer": "Não compre remédio por anúncio ou link. Pergunte ao seu médico ou ao farmacêutico.",
       "porque": "Promete cura ou emagrecer rápido.",
       "passos": ["Não compre por anúncio", "Pergunte ao seu médico"]
+    },
+    {
+      "id": "falsa_central",
+      "nome": "Compra ou problema no cartão",
+      "peso": 2,
+      "termos": ["detectamos uma compra", "identificamos uma compra", "compra nao reconhecida", "compra suspeita", "se nao reconhece", "caso nao reconheca", "nao reconhece esta compra", "nao reconhece a compra", "nao reconhece essa compra", "transacao suspeita", "movimentacao suspeita", "acesso suspeito", "tentativa de acesso", "cartao foi clonado", "cartao clonado", "seu cartao foi bloqueado", "cancelar a compra", "cancelar esta compra", "cancelar essa compra", "conta foi invadida", "conta invadida", "pix agendado", "novo dispositivo", "estorno"],
+      "motivo": "Fala de uma compra ou de um problema no seu cartão ou conta. É o golpe da falsa central: o banco de verdade não manda link nem pede para você ligar num número da mensagem.",
+      "fazer": "Não clique e não ligue para o número da mensagem. Abra o app do seu banco ou ligue para o número atrás do cartão.",
+      "porque": "Fala de compra ou problema no cartão.",
+      "passos": ["Não ligue para o número da mensagem", "Ligue para o número atrás do cartão"]
+    },
+    {
+      "id": "ligar_numero",
+      "nome": "Pede para ligar num número",
+      "peso": 2,
+      "termos": ["0800", "ligue para a central", "ligue para nossa central", "ligue agora", "ligue imediatamente", "entre em contato pelo numero", "entre em contato no numero", "fale com a central", "fale com um atendente", "central de atendimento"],
+      "motivo": "Pede para você ligar num número que veio na própria mensagem. Golpistas montam uma central falsa para atender e pedir senha ou Pix.",
+      "fazer": "Não ligue para o número da mensagem. Use só o número atrás do cartão ou o do site oficial.",
+      "porque": "Pede para ligar num número da mensagem.",
+      "passos": ["Não ligue para esse número", "Use o número atrás do cartão"]
+    },
+    {
+      "id": "prova_vida",
+      "nome": "Prova de vida ou benefício bloqueado",
+      "peso": 3,
+      "termos": ["prova de vida", "beneficio sera bloqueado", "beneficio sera suspenso", "beneficio sera cortado", "beneficio bloqueado", "beneficio suspenso", "aposentadoria sera", "aposentadoria bloqueada", "aposentadoria suspensa", "recadastramento", "desconto indevido", "descontos indevidos", "devolucao dos descontos", "ressarcimento do inss", "reembolso do inss"],
+      "motivo": "Fala de prova de vida ou de benefício bloqueado. O INSS não manda mensagem nem link para isso: a prova de vida é feita pelo próprio governo, sem você precisar fazer nada.",
+      "fazer": "Não clique. Para conferir, use o aplicativo Meu INSS ou ligue 135.",
+      "porque": "Fala de prova de vida ou benefício.",
+      "passos": ["Não clique no link", "Ligue 135 ou use o Meu INSS"]
+    },
+    {
+      "id": "falso_processo",
+      "nome": "Processo na Justiça",
+      "peso": 2,
+      "termos": ["seu processo", "processo judicial", "numero do processo", "acao judicial", "causa ganha", "ganhou a causa", "ganhou o processo", "valor da causa", "alvara", "liberacao do valor", "liberar o valor", "custas", "custas processuais", "taxa judicial", "sou advogado", "sou advogada", "escritorio de advocacia", "oficial de justica", "intimacao"],
+      "motivo": "Fala de processo na Justiça. No golpe do falso advogado, criminosos usam dados reais do processo e pedem uma taxa para liberar o dinheiro. A Justiça não cobra taxa por mensagem.",
+      "fazer": "Ligue para o seu advogado no número que você já tinha salvo. Não pague nada pedido por mensagem.",
+      "porque": "Fala de processo e de liberar dinheiro.",
+      "passos": ["Ligue para o seu advogado de sempre", "Não pague nenhuma taxa"]
+    },
+    {
+      "id": "falsa_entrega",
+      "nome": "Encomenda retida",
+      "peso": 2,
+      "termos": ["encomenda retida", "sua encomenda", "pacote retido", "objeto retido", "objeto postado", "taxa de importacao", "taxa alfandegaria", "alfandega", "tributacao", "entrega nao realizada", "tentativa de entrega", "reagendar a entrega", "endereco incompleto", "aguardando pagamento"],
+      "motivo": "Fala de encomenda retida ou taxa de entrega. Os Correios não cobram taxa por mensagem nem por link.",
+      "fazer": "Não pague. Confira a entrega só no site ou no app da loja onde você comprou.",
+      "porque": "Fala de encomenda ou taxa de entrega.",
+      "passos": ["Não pague a taxa", "Confira no app da loja"]
+    },
+    {
+      "id": "pix_engano",
+      "nome": "Pix por engano",
+      "peso": 2,
+      "termos": ["pix errado", "pix por engano", "transferi por engano", "mandei por engano", "depositei por engano", "devolve o pix", "devolver o pix", "devolver o valor", "devolve o valor"],
+      "motivo": "Diz que mandou um Pix por engano e pede para devolver. É golpe comum: o dinheiro pode nem ter chegado, ou é devolvido para a conta errada.",
+      "fazer": "Não devolva por conta própria. Se o dinheiro chegou mesmo, fale com o seu banco: ele devolve pelo caminho certo.",
+      "porque": "Pede para devolver um Pix.",
+      "passos": ["Não devolva nada", "Fale com o seu banco"]
+    },
+    {
+      "id": "acesso_remoto",
+      "nome": "Pede para instalar app ou mostrar a tela",
+      "peso": 3,
+      "termos": ["compartilhar a tela", "compartilhe a tela", "compartilhe sua tela", "compartilhamento de tela", "anydesk", "teamviewer", "acesso remoto", "modulo de seguranca", "atualizar o modulo", "baixe o aplicativo de seguranca", "instale o aplicativo de seguranca", "aplicativo de protecao"],
+      "motivo": "Pede para instalar um aplicativo ou mostrar a tela do celular. Assim o golpista vê suas senhas e mexe na sua conta.",
+      "fazer": "Não instale nada e não mostre a tela. Desligue e ligue você mesmo para o seu banco.",
+      "porque": "Pede para instalar app ou mostrar a tela.",
+      "passos": ["Não instale nada", "Desligue e ligue para o banco"]
+    },
+    {
+      "id": "falso_sequestro",
+      "nome": "Falso sequestro",
+      "peso": 6,
+      "termos": ["nao chame a policia", "nao avise a policia", "nao envolva a policia", "nao fale com a policia", "sequestramos", "sequestrei", "se quiser ver seu filho", "se quiser ver sua filha"],
+      "padroes": ["\\b(estou|estamos|to|ta) com (o |a )?(seu|sua|teu|tua) (filh[oa]|net[oa]|mae|pai|marido|esposa|irma|irmao)\\b.{0,80}\\b(nao desligue|policia|pix|dinheiro|transfira|resgate)\\b"],
+      "motivo": "Diz que está com alguém da sua família e tenta assustar você. No golpe do falso sequestro, a pessoa quase sempre está bem e nem sabe do que está acontecendo.",
+      "fazer": "Não pague. Ligue para o seu parente ou para quem está com ele. Se não conseguir falar, ligue 190.",
+      "porque": "Ameaça alguém da sua família.",
+      "passos": ["Ligue para o seu parente", "Não mande dinheiro e ligue 190"]
+    },
+    {
+      "id": "falso_acidente",
+      "nome": "Parente em apuros",
+      "peso": 3,
+      "termos": [],
+      "padroes": ["\\b(seu|sua|teu|tua) (filh[oa]|net[oa]|mae|pai|marido|esposa|irma|irmao)\\b.{0,30}\\b(acidente|hospital|uti|cirurgia|internad[oa]|pres[oa]|detid[oa]|delegacia)\\b"],
+      "motivo": "Diz que alguém da sua família sofreu acidente, está no hospital ou foi preso, sem dizer o nome. Golpistas usam o susto para pedir dinheiro.",
+      "fazer": "Ligue para o seu parente. Se falarem de um hospital, procure você o telefone do hospital e confirme.",
+      "porque": "Diz que seu parente está em apuros.",
+      "passos": ["Ligue para o seu parente", "Não mande dinheiro antes disso"]
+    },
+    {
+      "id": "falsa_vaga",
+      "nome": "Vaga ou renda fácil",
+      "peso": 3,
+      "termos": ["curtir videos", "curta videos", "curtindo videos", "avaliar produtos", "avaliando produtos", "vaga de meio periodo", "trabalho de meio periodo", "ganhos diarios", "ganho diario", "tarefas online", "tarefas simples"],
+      "padroes": ["\\b(receba|ganhe|ganhos?|ganhar|ganhando|lucre)\\b.{0,30}\\d.{0,12}\\b(por dia|ao dia|diarios?|por hora)\\b"],
+      "motivo": "Oferece dinheiro fácil por tarefas simples. No golpe da falsa vaga, pagam um pouco no começo e depois pedem depósitos cada vez maiores.",
+      "fazer": "Não passe seus dados e nunca pague para trabalhar. Confira a vaga no site oficial da empresa.",
+      "porque": "Promete dinheiro por tarefa fácil.",
+      "passos": ["Nunca pague para trabalhar", "Confira só no site oficial"]
+    },
+    {
+      "id": "falso_investimento",
+      "nome": "Investimento milagroso",
+      "peso": 4,
+      "termos": ["retorno garantido", "rendimento garantido", "rendimento diario", "robo de investimento", "robo que investe", "dobre seu dinheiro", "dobrar seu dinheiro", "multiplique seu dinheiro"],
+      "padroes": ["\\b(invista|investir|investindo|aplique|aplicando)\\b.{0,50}\\b(receba|ganhe|retire|vira|dobra|triplica)\\b"],
+      "motivo": "Promete ganho alto e rápido com investimento. Investimento sério nunca garante lucro rápido.",
+      "fazer": "Não mande dinheiro. Converse com o seu banco ou com alguém de confiança antes.",
+      "porque": "Promete lucro rápido.",
+      "passos": ["Não mande dinheiro", "Pergunte a alguém de confiança"]
+    },
+    {
+      "id": "falsa_cobranca",
+      "nome": "Multa, pedágio ou conta atrasada",
+      "peso": 2,
+      "termos": ["free flow", "cnh foi suspensa", "cnh suspensa", "cnh sera", "cnh bloqueada", "cnh cassada", "multa pendente", "multa em aberto", "corte de energia", "corte da energia", "ipva atrasado", "ipva em atraso", "debitos do veiculo"],
+      "padroes": ["\\b(pedagio|conta de luz|conta de agua|fatura de energia)\\b.{0,30}\\b(aberto|atraso|atrasad[oa]|pendente|vencid[oa])\\b"],
+      "motivo": "Cobra multa, pedágio ou conta atrasada. Golpistas mandam cobranças falsas com site ou Pix que vão para a conta deles.",
+      "fazer": "Não pague pela mensagem. Confira no aplicativo ou site oficial do Detran, do pedágio ou da empresa de luz.",
+      "porque": "Cobra multa ou conta atrasada.",
+      "passos": ["Não pague pela mensagem", "Confira só no site oficial"]
+    },
+    {
+      "id": "falso_voto",
+      "nome": "Pedido de voto com link",
+      "peso": 2,
+      "termos": ["vote na minha", "vote no meu", "vota na minha", "vota no meu", "votar na minha", "votar no meu", "seu voto no concurso"],
+      "motivo": "Pede para votar em alguém por um link. Esse golpe é usado para roubar a conta do WhatsApp ou do Instagram.",
+      "fazer": "Não clique e não digite código nenhum. Ligue para a pessoa e pergunte se foi ela mesmo.",
+      "porque": "Pede voto por um link.",
+      "passos": ["Não clique no link", "Nunca passe senha nem código"]
     },
     {
       "id": "falsa_empresa",
@@ -96,16 +234,30 @@
     { "sinais": ["premio", "link"], "bonus": 2 },
     { "sinais": ["premio", "dinheiro"], "bonus": 2 },
     { "sinais": ["saude_milagre", "urgencia"], "bonus": 2 },
-    { "sinais": ["saude_milagre", "link"], "bonus": 2 }
+    { "sinais": ["saude_milagre", "link"], "bonus": 2 },
+    { "sinais": ["falsa_central", "link"], "bonus": 3 },
+    { "sinais": ["falsa_central", "ligar_numero"], "bonus": 3 },
+    { "sinais": ["falsa_central", "dados"], "bonus": 2 },
+    { "sinais": ["prova_vida", "link"], "bonus": 2 },
+    { "sinais": ["prova_vida", "dados"], "bonus": 2 },
+    { "sinais": ["falso_processo", "dinheiro"], "bonus": 3 },
+    { "sinais": ["falsa_entrega", "dinheiro"], "bonus": 2 },
+    { "sinais": ["falsa_entrega", "link"], "bonus": 2 },
+    { "sinais": ["pix_engano", "dinheiro"], "bonus": 2 },
+    { "sinais": ["acesso_remoto", "falsa_empresa"], "bonus": 2 },
+    { "sinais": ["falso_acidente", "dinheiro"], "bonus": 2 },
+    { "sinais": ["falsa_vaga", "link"], "bonus": 2 },
+    { "sinais": ["falsa_cobranca", "link"], "bonus": 2 },
+    { "sinais": ["falso_voto", "link"], "bonus": 2 }
   ],
 
   "links": {
     "pesoLinkComum": 1,
     "pesoLinkSuspeito": 4,
     "encurtadores": ["bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "t.co", "rb.gy", "abre.ai", "shorturl.at", "encurtador.com.br", "goo.gl", "ow.ly", "tiny.cc", "l1nk.dev", "linktr.ee"],
-    "finaisSuspeitos": [".xyz", ".top", ".online", ".site", ".click", ".info", ".shop", ".live", ".buzz", ".icu", ".vip", ".store", ".fun"],
-    "marcasImitadas": ["caixa", "bb", "bancodobrasil", "itau", "bradesco", "nubank", "santander", "inter", "picpay", "mercadopago", "mercadolivre", "gov", "receita", "inss", "correios", "detran", "serasa", "whatsapp", "magalu", "shopee"],
-    "dominiosOficiais": ["caixa.gov.br", "bb.com.br", "itau.com.br", "bradesco.com.br", "nubank.com.br", "santander.com.br", "bancointer.com.br", "picpay.com", "mercadopago.com.br", "mercadolivre.com.br", "gov.br", "correios.com.br", "serasa.com.br", "whatsapp.com", "magazineluiza.com.br", "shopee.com.br"],
+    "finaisSuspeitos": [".xyz", ".top", ".online", ".site", ".click", ".info", ".shop", ".live", ".buzz", ".icu", ".vip", ".store", ".fun", ".pages.dev", ".web.app", ".vercel.app", ".netlify.app"],
+    "marcasImitadas": ["caixa", "bb", "bancodobrasil", "itau", "bradesco", "nubank", "santander", "bancointer", "picpay", "mercadopago", "mercadolivre", "gov", "receitafederal", "inss", "correios", "detran", "serasa", "whatsapp", "magalu", "shopee"],
+    "dominiosOficiais": ["caixa.gov.br", "bb.com.br", "itau.com.br", "bradesco.com.br", "nubank.com.br", "santander.com.br", "bancointer.com.br", "inter.co", "picpay.com", "mercadopago.com.br", "mercadolivre.com.br", "gov.br", "correios.com.br", "serasa.com.br", "whatsapp.com", "magazineluiza.com.br", "magalu.com", "shopee.com.br", "egolpe.pages.dev", "jerildo-commits.github.io"],
     "motivoComum": "A mensagem tem um link. Links em mensagens podem levar a sites falsos.",
     "motivoSuspeito": "O link é estranho: é encurtado ou imita o nome de um banco/órgão, mas não é o site oficial.",
     "fazer": "Não clique no link. Se quiser conferir, abra você mesmo o aplicativo oficial do banco ou da loja.",
@@ -128,10 +280,10 @@
       "passos": ["Confirme por telefone antes de tudo"]
     },
     "normal": {
-      "titulo": "PARECE SEGURO",
-      "resumo": "Não achamos sinais de golpe, mas o app pode errar. Na dúvida, pergunte a alguém.",
+      "titulo": "NÃO ACHEI SINAIS",
+      "resumo": "O app não achou sinais de golpe, mas isso não garante que é seguro. Existem golpes que ele ainda não conhece.",
       "fazerPadrao": "Mesmo assim: nunca passe senha ou código do SMS, e desconfie se pedirem dinheiro depois.",
-      "porque": "Não pede dinheiro, senha nem tem link estranho.",
+      "porque": "Mas o app pode errar. Fique atento.",
       "passos": ["Nunca passe senha nem código", "Na dúvida, pergunte a alguém"]
     }
   },

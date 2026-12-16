@@ -318,6 +318,52 @@
     "dica": "Não dá para ter certeza só olhando: hoje dá para imitar rosto e voz de qualquer pessoa. Por isso, desconfie do que o vídeo PEDE, e não de quem aparece. Famoso de verdade não vende remédio milagroso em anúncio. Notícia de dinheiro liberado você confere no site oficial (gov.br) ou no aplicativo do seu banco. Na dúvida, não compre e não clique."
   },
 
+  "observacaoSocorro": "Tela Ja cai no golpe. Orientacoes conferidas em 12/2026: Banco Central (Guia do MED), Central de Ajuda do WhatsApp, bancos. Cada passo: [frase curta, explicacao].",
+  "socorro": {
+    "cuidado": "Cuidado com o segundo golpe: ninguém sério cobra para recuperar o seu dinheiro.",
+    "casos": {
+      "dinheiro": {
+        "titulo": "Mandei dinheiro ou Pix",
+        "passos": [
+          ["Ligue agora para o seu banco", "Use o número atrás do cartão. Diga que caiu num golpe."],
+          ["Peça a devolução do Pix", "No app do banco, abra o extrato, toque no Pix e depois em Contestar. Se não achar, peça ao atendente. O prazo é de 80 dias, mas quanto antes, maior a chance. Se foi boleto ou cartão, peça ao banco para contestar também."],
+          ["Guarde as provas", "Não apague a conversa. Guarde o comprovante e tire foto da tela."],
+          ["Faça um boletim de ocorrência", "Vá à delegacia ou use o site da Polícia Civil do seu estado."]
+        ]
+      },
+      "dados": {
+        "titulo": "Passei senha, código ou cartão",
+        "passos": [
+          ["Ligue agora para o seu banco", "Use o número atrás do cartão. Peça para bloquear o cartão e a conta."],
+          ["Troque as suas senhas", "Comece pela senha do banco e do e-mail. Peça ajuda se precisar."],
+          ["Confira o seu extrato", "Se tiver compra ou Pix que você não fez, avise o banco na hora."],
+          ["Faça um boletim de ocorrência", "Vá à delegacia ou use o site da Polícia Civil do seu estado."],
+          ["Veja se abriram conta no seu nome", "Com a ajuda de alguém, procure o Registrato no site do Banco Central. É grátis."]
+        ]
+      },
+      "whatsapp": {
+        "titulo": "Perdi meu WhatsApp",
+        "passos": [
+          ["Entre de novo no seu WhatsApp", "Abra o WhatsApp e digite o seu número. Vai chegar um código por SMS. Digite esse código só no WhatsApp. Isso tira o golpista da sua conta."],
+          ["Avise a família por telefone", "Peça para ninguém mandar dinheiro em seu nome."],
+          ["Se pedir um PIN que você não sabe", "Espere 7 dias e tente de novo. Se o SMS não chegar, ligue para a sua operadora."],
+          ["Ative a confirmação em duas etapas", "Fica nas configurações do WhatsApp, em Conta. Peça ajuda se precisar."],
+          ["Faça um boletim de ocorrência", "Vá à delegacia ou use o site da Polícia Civil do seu estado."]
+        ]
+      },
+      "aplicativo": {
+        "titulo": "Instalei um aplicativo",
+        "passos": [
+          ["Desligue a internet do celular", "Ligue o modo avião. Assim o golpista perde o acesso."],
+          ["Ligue para o banco de outro telefone", "Use o número atrás do cartão. Peça para bloquear a conta e conferir o extrato."],
+          ["Apague o aplicativo", "Peça ajuda a alguém de confiança. O mais seguro é limpar o celular todo antes de usar o banco nele de novo."],
+          ["Troque as senhas em outro celular", "Não use o celular com problema para isso."],
+          ["Faça um boletim de ocorrência", "Vá à delegacia ou use o site da Polícia Civil do seu estado."]
+        ]
+      }
+    }
+  },
+
   "golpesDaSemana": [
     {
       "data": "2026-11-27",

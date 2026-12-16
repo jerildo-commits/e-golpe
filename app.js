@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 23;
+const VERSAO_APP = 25;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -170,7 +170,9 @@ function mostrarTela(id, peloVoltar) {
   }
   // Voltou para o resultado depois de cadastrar alguém: o botão "Perguntar para…" já aparece.
   if (id === 'tela-resultado' && ultimoResultado) montarBotoesContatos(ultimoResultado.nivel);
+  if (id === 'tela-print') limparFoto(); // entrou ou voltou: pronta para outra foto
   if (id === 'tela-contatos') montarFormContatos();
+  if (id === 'tela-socorro-passos') montarContatosSocorro();
   pararFala();
   window.scrollTo(0, 0);
   const titulo = document.querySelector('#' + id + ' h2, #' + id + ' .pergunta');
@@ -221,6 +223,7 @@ function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais, curto) {
 
   montarBotoesContatos(nivel);
   montarCaixaIA(nivel);
+  document.getElementById('btn-res-socorro').hidden = nivel !== 'golpe';
   document.getElementById('res-alerta').hidden = nivel === 'normal';
   document.getElementById('alerta-aviso').hidden = true;
   document.getElementById('alerta-previa').hidden = true;
@@ -377,8 +380,7 @@ function nomeAudio(texto) {
 }
 
 function atualizarBotaoOuvir() {
-  const b = document.getElementById('btn-ouvir');
-  if (b) b.textContent = tocando ? '⏹ Parar' : '🔊 Ouvir';
+  for (const id of ['btn-ouvir', 'btn-ouvir-socorro']) document.getElementById(id).textContent = tocando ? '⏹ Parar' : '🔊 Ouvir';
 }
 
 function pararFala() {
@@ -413,11 +415,11 @@ function tocarProxima() {
   if (p && p.catch) p.catch(reserva);
 }
 
-function ouvirResultado() {
+function ouvirFrases(frases) {
   if (tocando) { pararFala(); return; }
-  if (!falasResultado.length) return;
+  if (!frases.length) return;
   tocando = true;
-  filaFalas = [...falasResultado];
+  filaFalas = [...frases];
   atualizarBotaoOuvir();
   tocarProxima();
 }
@@ -865,6 +867,52 @@ function montarBotoesContatos(nivel) {
   }
 }
 
+// ---------- "Já caí no golpe" ----------
+// Os passos ficam no golpes.json (campo socorro): dá para corrigir uma orientação sem mexer no app.
+let falasSocorro = [];
+
+function abrirSocorro(id) {
+  const caso = REGRAS.socorro.casos[id];
+  document.getElementById('socorro-titulo').textContent = caso.titulo;
+  const ol = document.getElementById('socorro-passos');
+  ol.innerHTML = '';
+  for (const [frase, explica] of caso.passos) {
+    const li = document.createElement('li');
+    li.textContent = frase;
+    const s = document.createElement('span');
+    s.className = 'explica'; s.textContent = explica;
+    li.appendChild(s);
+    ol.appendChild(li);
+  }
+  document.getElementById('socorro-cuidado').textContent = '⚠️ ' + REGRAS.socorro.cuidado;
+  falasSocorro = [caso.titulo, ...caso.passos.flat(), REGRAS.socorro.cuidado];
+  mostrarTela('tela-socorro-passos');
+}
+
+// Aqui é ligação, e não WhatsApp: é mais rápido e funciona mesmo se a pessoa perdeu o WhatsApp.
+function montarContatosSocorro() {
+  const box = document.getElementById('socorro-contatos');
+  box.innerHTML = '';
+  const contatos = lerContatos();
+  if (!contatos.length) {
+    const b = document.createElement('button');
+    b.className = 'btn secundario'; b.textContent = '👨‍👩‍👧 Cadastrar alguém para me ajudar';
+    b.addEventListener('click', () => mostrarTela('tela-contatos'));
+    box.appendChild(b);
+    return;
+  }
+  const h = document.createElement('h3');
+  h.textContent = 'Peça ajuda a alguém:';
+  box.appendChild(h);
+  for (const c of contatos) {
+    const a = document.createElement('a');
+    a.className = 'btn grande whats';
+    a.href = 'tel:+55' + numeroWhats(c.tel);
+    a.textContent = '📞 Ligar para ' + c.nome;
+    box.appendChild(a);
+  }
+}
+
 // ---------- divulgação: mandar o app e cartão de alerta ----------
 function abrirWhatsTexto(texto) {
   window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
@@ -1013,26 +1061,41 @@ async function aoEscolherFoto(ev) {
   try { await processarFoto(arq); } finally { ev.target.value = ''; }
 }
 
+// Tira a foto anterior da tela. Se ela ainda estava sendo lida, o resultado dessa leitura é ignorado.
+let leituraAtual = 0;
+function limparFoto() {
+  leituraAtual++;
+  const mini = document.getElementById('print-miniatura');
+  if (mini.src) URL.revokeObjectURL(mini.src);
+  mini.removeAttribute('src'); mini.hidden = true;
+  document.getElementById('texto-print').value = '';
+  document.getElementById('print-texto-box').hidden = true;
+  erroCampo('texto-print', '');
+  erroPrint('');
+}
+
 // Lê a foto (escolhida na galeria, tirada na hora ou recebida pelo Compartilhar).
 async function processarFoto(arq) {
+  limparFoto();
+  const minha = leituraAtual;
   const mini = document.getElementById('print-miniatura');
   mini.src = URL.createObjectURL(arq); mini.hidden = false;
-  erroPrint('');
-  document.getElementById('print-texto-box').hidden = true;
   document.getElementById('print-lendo').hidden = false;
   const barra = document.getElementById('print-progresso');
   const etapa = document.getElementById('print-etapa');
   barra.value = 0; etapa.textContent = 'Preparando… (a primeira vez demora um pouco)';
   try {
     const { texto, confianca } = await lerImagem(arq, (status, p) => {
-      if (status === 'recognizing text') { barra.value = Math.round(p * 100); etapa.textContent = barra.value + '%'; }
+      if (minha === leituraAtual && status === 'recognizing text') { barra.value = Math.round(p * 100); etapa.textContent = barra.value + '%'; }
     });
+    if (minha !== leituraAtual) return; // a pessoa saiu da tela ou escolheu outra foto
     document.getElementById('print-lendo').hidden = true;
     if (!texto || leituraRuim(texto, confianca)) { erroPrint('Não consegui ler bem essa foto, então não dá para dizer se é golpe. Tente uma foto mais nítida, só da mensagem, ou copie e cole a mensagem.'); return; }
     document.getElementById('texto-print').value = texto;
     document.getElementById('print-texto-box').hidden = false;
   } catch (e) {
     console.error(e);
+    if (minha !== leituraAtual) return;
     erroPrint(e.message === 'download'
       ? 'Não consegui baixar o leitor de print. Verifique a internet e tente de novo.'
       : 'Não consegui ler essa imagem. Tente outra foto, ou copie e cole a mensagem.');
@@ -1225,7 +1288,9 @@ function ligarBotoes() {
     entrarNasPerguntas();
   });
   document.getElementById('btn-video-sem-link').addEventListener('click', () => { videoTexto = ''; entrarNasPerguntas(); });
-  document.getElementById('btn-ouvir').addEventListener('click', ouvirResultado);
+  document.getElementById('btn-ouvir').addEventListener('click', () => ouvirFrases(falasResultado));
+  document.getElementById('btn-ouvir-socorro').addEventListener('click', () => ouvirFrases(falasSocorro));
+  document.querySelectorAll('[data-socorro]').forEach(b => b.addEventListener('click', () => abrirSocorro(b.dataset.socorro)));
   document.getElementById('btn-ouvir-pergunta').addEventListener('click', () => ouvir(document.getElementById('video-pergunta').textContent));
   document.getElementById('foto-print').addEventListener('change', aoEscolherFoto);
   document.getElementById('foto-camera').addEventListener('change', aoEscolherFoto);
@@ -1252,7 +1317,6 @@ function ligarBotoes() {
   });
   document.getElementById('btn-de-novo').addEventListener('click', () => {
     if (ultimaVerificacao === 'tela-mensagem') document.getElementById('texto-msg').value = '';
-    if (ultimaVerificacao === 'tela-print') { document.getElementById('texto-print').value = ''; document.getElementById('print-texto-box').hidden = true; document.getElementById('print-miniatura').hidden = true; }
     mostrarTela(ultimaVerificacao);
   });
 }

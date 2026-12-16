@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 25;
+const VERSAO_APP = 26;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -336,6 +336,11 @@ function aplicarIA(r) {
     curto = { ...curto, porques: [base.porque || 'A IA achou sinais de golpe.'], passos: base.passos || [] };
   }
   mostrarResultado(nivel, motivos, fazer, antes.dica, nomes, sinais, curto);
+  if (verificacaoAtual) {
+    const sinal = REGRAS.sinais.some(s => s.id === r.sinal) || r.sinal === 'link' ? r.sinal : verificacaoAtual.sinal;
+    verificacaoAtual = { ...verificacaoAtual, nivel, sinal, sinais };
+    contar('ia', antes.nivel);
+  }
 }
 
 // Vídeo: a IA não assiste o vídeo. Ela recebe o link, a legenda e as respostas SIM/NÃO da pessoa.
@@ -346,6 +351,158 @@ function descreverVideoParaIA(respostas, texto) {
   linhas.push('Respostas da pessoa:');
   REGRAS.video.perguntas.forEach((p, i) => linhas.push('- ' + p.texto + ' ' + (respostas[i] ? 'SIM' : 'NÃO')));
   return linhas.join('\n');
+}
+
+// ---------- contador anônimo, "Isso ajudou você?" e Sugestões ----------
+// O contador manda só tipo, resultado e tipo de golpe (nunca o texto). 
+// Fica numa fila no celular e é enviado quando houver internet, com o dia em que aconteceu.
+let verificacaoAtual = null; // { tipo, nivel, sinal, sinais, texto } da última verificação
+let sugestao = null;         // { tipo, base } do que a pessoa está enviando
+
+function enviarDados(caminho, dados) {
+  if (!URL_IA) return Promise.reject(new Error('sem endereço'));
+  return fetch(URL_IA.replace(/\/$/, '') + caminho, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+    body: JSON.stringify({ ...dados, versao: VERSAO_APP }),
+  });
+}
+
+function contar(evento, antes) {
+  if (!verificacaoAtual) return;
+  const { tipo, nivel, sinal } = verificacaoAtual;
+  anotar({ evento, tipo, nivel, sinal, antes: antes || '' });
+}
+
+// ---------- fila do contador ----------
+// { lote: { id, itens } | null, novos: [] }. O lote guarda o mesmo número até o envio dar certo:
+// se a resposta se perder e o app mandar de novo, o servidor percebe e não conta duas vezes.
+const CHAVE_FILA = 'egolpe-fila';
+const CHAVE_USO = 'egolpe-uso';
+const MAX_FILA = 300;
+let enviandoFila = false;
+
+function lerGuardado(chave) { try { return JSON.parse(localStorage.getItem(chave)); } catch (e) { return null; } }
+function guardarNoCelular(chave, valor) { try { localStorage.setItem(chave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
+function lerFila() {
+  const f = lerGuardado(CHAVE_FILA) || {};
+  return { lote: f.lote && Array.isArray(f.lote.itens) ? f.lote : null, novos: Array.isArray(f.novos) ? f.novos : [] };
+}
+function diaLocal() {
+  const d = new Date(), dois = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate());
+}
+function numeroDoLote() { // número sorteado a cada envio: não identifica o aparelho
+  return [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function anotar(...eventos) {
+  const fila = lerFila();
+  for (const e of eventos) fila.novos.push({ ...e, dia: diaLocal(), versao: VERSAO_APP });
+  fila.novos = fila.novos.slice(-MAX_FILA);
+  guardarNoCelular(CHAVE_FILA, fila);
+  enviarFila();
+}
+
+async function enviarFila() {
+  if (enviandoFila || !navigator.onLine) return;
+  enviandoFila = true;
+  try {
+    for (;;) {
+      const fila = lerFila();
+      if (!fila.lote) {
+        if (!fila.novos.length) break;
+        fila.lote = { id: numeroDoLote(), itens: fila.novos.splice(0, 50) };
+        if (!guardarNoCelular(CHAVE_FILA, fila)) break;
+      }
+      const resp = await enviarDados('/contar', { lote: fila.lote.id, lista: fila.lote.itens });
+      if (!resp.ok && resp.status !== 400) break; // tenta de novo mais tarde (400 = lista inválida: descarta)
+      const depois = lerFila();                   // pode ter chegado coisa nova durante o envio
+      if (depois.lote && depois.lote.id === fila.lote.id) depois.lote = null;
+      if (!guardarNoCelular(CHAVE_FILA, depois)) break;
+    }
+  } catch (e) { /* sem internet: continua guardado */ }
+  finally { enviandoFila = false; }
+}
+
+// Quantos aparelhos usaram: o próprio celular lembra se já foi contado hoje e neste mês, e manda só "+1".
+function registrarUso() {
+  const uso = lerGuardado(CHAVE_USO);
+  const dia = diaLocal(), mes = dia.slice(0, 7);
+  if (uso && uso.dia === dia) return;
+  if (!guardarNoCelular(CHAVE_USO, { dia, mes })) return; // celular não deixa guardar: melhor não contar do que repetir
+  const eventos = [{ evento: 'aparelho_dia' }];
+  if (!uso) eventos.unshift({ evento: 'aparelho_novo' });
+  if (!uso || uso.mes !== mes) eventos.push({ evento: 'aparelho_mes' });
+  anotar(...eventos);
+}
+
+function ligarContador() {
+  registrarUso();
+  enviarFila();
+  window.addEventListener('online', enviarFila);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { registrarUso(); enviarFila(); }
+  });
+}
+
+
+// Chamada uma vez por verificação (e não quando a IA só atualiza a tela).
+function registrarVerificacao(tipo, nivel, sinais, texto) {
+  verificacaoAtual = { tipo, nivel, sinais, sinal: sinais[0] || '', texto };
+  document.getElementById('ajudou-texto').textContent = 'Isso ajudou você?';
+  document.getElementById('ajudou-botoes').hidden = false;
+  contar('verificacao');
+}
+
+function responderAjudou(sim) {
+  contar(sim ? 'ajudou_sim' : 'ajudou_nao');
+  document.getElementById('ajudou-botoes').hidden = true;
+  document.getElementById('ajudou-texto').textContent = sim ? 'Obrigado pela resposta! 💙'
+    : 'Obrigado! Se quiser, conte o que faltou em 💡 Sugestões.';
+}
+
+// base = verificação de onde a pessoa veio (o texto já aparece preenchido), ou null pelo rodapé.
+function abrirSugestoes(base) {
+  sugestao = { tipo: '', base };
+  mostrarTela('tela-sugestoes');
+}
+
+function escolherSugestao(tipo) {
+  const base = sugestao && sugestao.base;
+  sugestao = { tipo, base };
+  const ideia = tipo === 'ideia';
+  const $ = id => document.getElementById(id);
+  $('sugestao-titulo').textContent = { era_golpe: 'Uma mensagem que era golpe', nao_era_golpe: 'Uma mensagem que não era golpe', ideia: 'Uma ideia para o app' }[tipo];
+  $('sugestao-rotulo').textContent = ideia ? 'Escreva a sua ideia:' : 'Confira a mensagem antes de enviar:';
+  $('sugestao-colar').hidden = ideia;
+  $('texto-sugestao').value = !ideia && base ? limparDados(base.texto).slice(0, 2000) : '';
+  $('texto-sugestao').placeholder = ideia ? 'Escreva aqui' : 'A mensagem aparece aqui';
+  $('colar-aviso-texto-sugestao').hidden = true;
+  $('sugestao-form').hidden = false; $('sugestao-ok').hidden = true;
+  erroCampo('texto-sugestao', '');
+  mostrarTela('tela-sugestao-texto');
+}
+
+async function enviarSugestao() {
+  const texto = limparDados(document.getElementById('texto-sugestao').value).trim();
+  if (texto.length < 3) { erroCampo('texto-sugestao', 'A caixa está vazia. Escreva ou cole o texto.'); return; }
+  if (!navigator.onLine) { erroCampo('texto-sugestao', 'Sem internet agora. Seu texto continua aqui: tente de novo depois.'); return; }
+  const btn = document.getElementById('btn-enviar-sugestao');
+  const { tipo, base } = sugestao;
+  btn.disabled = true; btn.textContent = '⏳ Enviando…';
+  try {
+    const veioDaVerificacao = tipo !== 'ideia' && base;
+    const resp = await enviarDados('/sugestao', { tipo, texto,
+      ...(veioDaVerificacao ? { origem: base.tipo, nivel: base.nivel, sinais: base.sinais } : {}) });
+    const r = await resp.json().catch(() => ({}));
+    if (!resp.ok || !r.ok) throw new Error(r.erro || 'HTTP ' + resp.status);
+    document.getElementById('texto-sugestao').value = '';
+    document.getElementById('sugestao-form').hidden = true;
+    document.getElementById('sugestao-ok').hidden = false;
+  } catch (e) {
+    console.warn('sugestão:', e);
+    erroCampo('texto-sugestao', 'Não deu para enviar agora. Seu texto continua aqui: tente de novo mais tarde.');
+  } finally { btn.disabled = false; btn.textContent = 'Enviar'; }
 }
 
 // ---------- voz (grátis, do próprio navegador) ----------
@@ -550,6 +707,7 @@ function responderVideo(sim) {
   // No 🟡 a pessoa pode pedir a análise da IA (link + legenda + respostas). Se a IA falhar, fica o resultado das regras.
   textoParaIA = descreverVideoParaIA(videoRespostas, videoTexto); estadoIA = null;
   mostrarResultado(r.nivel, r.motivos, r.fazer, REGRAS.video.dica, r.nomes, [], { tipo: 'video', porques: r.porques, passos: r.passos });
+  registrarVerificacao('video', r.nivel, [], videoTexto);
 }
 
 // respostas: SIM/NÃO das perguntas. texto (opcional): link e legenda do vídeo.
@@ -1265,7 +1423,7 @@ function ligarBotoes() {
     document.getElementById(id).focus();
   }));
   // Ao digitar ou colar na caixa, o aviso vermelho some.
-  ['texto-msg', 'texto-video', 'texto-print'].forEach(id =>
+  ['texto-msg', 'texto-video', 'texto-print', 'texto-sugestao'].forEach(id =>
     document.getElementById(id).addEventListener('input', () => erroCampo(id, '')));
   // Sem voz do celular: o "Ouvir" do resultado continua (usa os áudios gravados); o da pergunta do vídeo some.
   if (!('speechSynthesis' in window)) document.getElementById('btn-ouvir-pergunta').hidden = true;
@@ -1278,6 +1436,7 @@ function ligarBotoes() {
     textoParaIA = texto; estadoIA = null;
     const r = analisarMensagem(texto);
     mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais, r);
+    registrarVerificacao('mensagem', r.nivel, r.itens.map(i => i.id), texto);
   });
   document.getElementById('btn-sim').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(true); });
   document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(false); });
@@ -1289,6 +1448,11 @@ function ligarBotoes() {
   });
   document.getElementById('btn-video-sem-link').addEventListener('click', () => { videoTexto = ''; entrarNasPerguntas(); });
   document.getElementById('btn-ouvir').addEventListener('click', () => ouvirFrases(falasResultado));
+  document.querySelectorAll('[data-ajudou]').forEach(b => b.addEventListener('click', () => responderAjudou(b.dataset.ajudou === 'sim')));
+  document.getElementById('btn-res-sugestoes').addEventListener('click', () => abrirSugestoes(verificacaoAtual));
+  document.getElementById('btn-sugestoes').addEventListener('click', () => abrirSugestoes(null));
+  document.querySelectorAll('[data-sugestao]').forEach(b => b.addEventListener('click', () => escolherSugestao(b.dataset.sugestao)));
+  document.getElementById('btn-enviar-sugestao').addEventListener('click', enviarSugestao);
   document.getElementById('btn-ouvir-socorro').addEventListener('click', () => ouvirFrases(falasSocorro));
   document.querySelectorAll('[data-socorro]').forEach(b => b.addEventListener('click', () => abrirSocorro(b.dataset.socorro)));
   document.getElementById('btn-ouvir-pergunta').addEventListener('click', () => ouvir(document.getElementById('video-pergunta').textContent));
@@ -1302,6 +1466,7 @@ function ligarBotoes() {
     textoParaIA = texto; estadoIA = null;
     const r = analisarMensagem(texto);
     mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais, r);
+    registrarVerificacao('foto', r.nivel, r.itens.map(i => i.id), texto);
   });
   ligarFala();
   document.getElementById('btn-mandar-app').addEventListener('click', mandarApp);
@@ -1330,6 +1495,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('popstate', aoVoltar);
   ligarBotoes();
   ligarAtualizacao();
+  ligarContador();
   mostrarVersao();
   try {
     REGRAS = await carregarRegras();

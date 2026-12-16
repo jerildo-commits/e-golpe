@@ -209,6 +209,14 @@
           <img id="alerta-previa" class="alerta-previa" alt="Imagem de alerta para compartilhar" hidden>
         </div>
       </details>
+      <div id="res-ajudou" class="ajudou">
+        <p id="ajudou-texto" role="status">Isso ajudou você?</p>
+        <div class="ajudou-botoes" id="ajudou-botoes">
+          <button class="btn secundario" data-ajudou="sim">👍 Sim</button>
+          <button class="btn secundario" data-ajudou="nao">👎 Não</button>
+        </div>
+      </div>
+      <button class="btn secundario" id="btn-res-sugestoes">💡 Sugestões</button>
       <button class="btn grande" id="btn-de-novo">🔁 Verificar outra</button>
       <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
@@ -281,11 +289,52 @@
       <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
+    <!-- SUGESTÕES -->
+    <section id="tela-sugestoes" class="tela" hidden>
+      <h2 class="centro">💡 Sugestões</h2>
+      <p class="socorro-apoio">O que você quer enviar?</p>
+      <div class="opcoes">
+        <button class="opcao" data-sugestao="era_golpe">
+          <span class="opcao-textos"><b>Uma mensagem que era golpe</b><span class="exemplo">Para o app conhecer esse golpe</span></span>
+          <span class="seta" aria-hidden="true">›</span>
+        </button>
+        <button class="opcao" data-sugestao="nao_era_golpe">
+          <span class="opcao-textos"><b>Uma mensagem que não era golpe</b><span class="exemplo">O app desconfiou sem precisar</span></span>
+          <span class="seta" aria-hidden="true">›</span>
+        </button>
+        <button class="opcao" data-sugestao="ideia">
+          <span class="opcao-textos"><b>Uma ideia para o app</b><span class="exemplo">O que você gostaria de ver aqui</span></span>
+          <span class="seta" aria-hidden="true">›</span>
+        </button>
+      </div>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
+    </section>
+
+    <section id="tela-sugestao-texto" class="tela" hidden>
+      <h2 id="sugestao-titulo"></h2>
+      <div id="sugestao-form">
+        <label for="texto-sugestao" class="rotulo" id="sugestao-rotulo"></label>
+        <div class="colar-limpar" id="sugestao-colar">
+          <button class="btn colar" data-colar="texto-sugestao">📋 Colar</button>
+          <button class="btn limpar" data-limpar="texto-sugestao">🗑️ Apagar</button>
+        </div>
+        <p class="aviso-campo" id="colar-aviso-texto-sugestao" role="status" hidden></p>
+        <textarea id="texto-sugestao" rows="6" maxlength="2000"></textarea>
+        <p class="aviso">🔒 O app apaga telefone, CPF e e-mail antes de enviar. Se tiver o nome de alguém, apague. O texto fica guardado, sem dizer quem enviou, para melhorar o app e estudar golpes.</p>
+        <p class="erro" id="erro-texto-sugestao" role="alert" hidden></p>
+        <button class="btn grande" id="btn-enviar-sugestao">Enviar</button>
+      </div>
+      <p id="sugestao-ok" class="ok" role="status" hidden>✅ Enviado! Obrigado por ajudar.</p>
+      <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
+    </section>
+
     <!-- SOBRE O APP -->
     <section id="tela-sobre" class="tela" hidden>
       <h2>Sobre o app</h2>
       <p>O <strong class="nome-app">É Golpe?</strong> é grátis e não pede cadastro.</p>
-      <p>Ele não guarda o que você verifica. A verificação normal acontece só no seu celular.</p>
+      <p>A verificação normal acontece só no seu celular. O texto, a foto e o vídeo que você verifica <strong>não são guardados</strong>.</p>
+      <p>O app só <strong>conta</strong> quantas verificações foram feitas: o dia, o tipo (mensagem, foto ou vídeo), o resultado, o tipo de golpe, se usou a inteligência artificial e se ajudou. Conta também quantos celulares abriram o app no dia e no mês. Sem internet, esses números esperam no celular e são enviados depois. Isso não diz quem você é nem o que você recebeu. Os números servem para melhorar o app e estudar golpes.</p>
+      <p>Em <strong>💡 Sugestões</strong>, o texto só é enviado e guardado se você tocar em <strong>Enviar</strong>.</p>
       <p>Quando o resultado é 🟡 <strong>Cuidado</strong> ou 🟢 <strong>Não achei sinais</strong>, você pode tocar em <strong>"Analisar melhor"</strong>. Só aí o texto da mensagem é enviado para uma inteligência artificial (Groq) dar uma segunda opinião. Antes de enviar, o app apaga telefones, CPF, RG, e-mails e números de cartão. O resto da mensagem vai junto, inclusive nomes.</p>
       <p>O app ajuda, mas pode errar. Na dúvida, <strong>não mande dinheiro</strong> e fale com alguém de confiança.</p>
       <div class="versao">
@@ -303,6 +352,7 @@
     <button class="btn secundario compartilhar" id="btn-mandar-app">📤 Mandar este app para alguém</button>
     <p class="autor">Feito por <a id="link-ig" href="https://www.instagram.com/jerildooficial/" target="_blank" rel="noopener">@jerildooficial</a></p>
     <p id="aviso-offline" class="aviso-offline" hidden>⚠️ Sem internet: usando a última lista de golpes salva.</p>
+    <button class="btn-link" id="btn-sugestoes">💡 Sugestões</button>
     <button class="btn-link" data-ir="tela-sobre">ℹ️ Sobre o app</button>
   </footer>
 

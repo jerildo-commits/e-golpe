@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 28;
+const VERSAO_APP = 29;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -336,12 +336,15 @@ async function consultarIA(textoIA) {
   } finally { clearTimeout(timer); conferencia = null; fecharJanela(d); }
 }
 
-// "Pai, me empresta um dinheiro": pode ser mesmo o filho. Pedido curto, sem valor, link, Pix nem pressa, é 🟡 e não 🔴.
+// Mensagem curta que pode ser verdadeira e não traz como pagar nem onde clicar é 🟡 e não 🔴, mesmo se a IA disser golpe:
+// "Pai, me empresta um dinheiro" (pode ser mesmo o filho) e "Sua conta de luz vence hoje" (pode ser mesmo a empresa).
 function pedidoSimples(base, r, texto) {
-  const t = String(texto || '').trim();
-  return base.nivel === 'suspeito' && base.sinais.length === 1 && base.sinais[0] === 'dinheiro' &&
-    ['dinheiro', 'parente', null].includes(r.sinal) && t.length <= 60 && !/\d/.test(t) && !acharLinks(t).length &&
-    !/\b(pix|chave|boleto|taxa|conta|deposit\w*|transfer\w*)\b/.test(normalizar(t));
+  const t = String(texto || '').trim(), norm = normalizar(t);
+  if (base.nivel !== 'suspeito' || t.length > 80 || /\d/.test(t) || acharLinks(t).length) return false;
+  if (/\b(pix|chave|boleto|taxa|senha|codigo|clique|acesse|deposit\w*|transfer\w*|ligue|advogad\w*)\b/.test(norm)) return false;
+  const so = (...ids) => base.sinais.length > 0 && base.sinais.every(id => ids.includes(id));
+  if (so('dinheiro')) return t.length <= 60 && !/\bconta\b/.test(norm) && ['dinheiro', 'parente', null].includes(r.sinal);
+  return so('falsa_cobranca', 'urgencia') && base.sinais.includes('falsa_cobranca');
 }
 
 // base = resultado das regras. Junta com a resposta da IA e devolve um resultado só.
@@ -895,7 +898,7 @@ function montarVideoDoResultado(nivel, sinais) {
   if (!g) { box.hidden = true; return; }
   box.hidden = false;
   box.className = 'video-jerildo';
-  box.innerHTML = '<p><strong>🎬 O Jerildo explicou esse golpe em vídeo:</strong> ' + escaparHtml(g.titulo) + '</p>';
+  box.innerHTML = '<p><strong>🎬 Veja este golpe explicado em vídeo:</strong> ' + escaparHtml(g.titulo) + '</p>';
   box.appendChild(botaoVideo(g));
 }
 

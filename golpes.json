@@ -1,7 +1,7 @@
 {
   "versao": "2026-12-17",
   "observacao": "Arquivo de regras do app. Pode ser atualizado sem mexer no app. Termos podem ter acento ou nao: o app normaliza tudo.",
-  "observacaoVideos": "Em golpesDaSemana: video = link do Instagram, youtube = link do mesmo video no YouTube (abre para quem nao tem Instagram), sinal = id do sinal que liga o golpe ao resultado. canalYoutube abre no rodape para quem nao tem Instagram.",
+  "observacaoVideos": "Em golpesDaSemana: video = link do Instagram, youtube = link do mesmo video no YouTube ou na pasta videos/ do proprio site (abre para quem nao tem Instagram), sinal = id do sinal que liga o golpe ao resultado. canalYoutube abre no rodape para quem nao tem Instagram.",
   "canalYoutube": "",
 
   "observacaoPadroes": "Campo padroes (opcional) em sinais: expressoes regulares aplicadas ao texto em minusculas e sem acento. Versoes antes da 23 ignoram esse campo.",
@@ -61,7 +61,7 @@
       "peso": 3,
       "termos": ["voce ganhou", "foi sorteado", "foi sorteada", "parabens voce", "resgate seu premio", "resgatar premio", "premio", "valores a receber", "dinheiro esquecido", "voce tem direito", "indenizacao", "restituicao", "beneficio liberado", "saque liberado", "liberado para voce", "renda extra", "ganhe dinheiro", "lucro garantido", "brinde", "reais do governo", "dinheiro do governo", "governo esta pagando", "governo vai pagar", "governo liberou", "governo esta liberando", "governo esta dando", "auxilio liberado", "novo auxilio", "novo beneficio", "beneficio do governo", "bolsa familia liberado", "pis liberado", "fgts liberado", "saque do fgts", "saque extraordinario", "consulte se voce tem direito", "veja se voce tem direito", "receba ate", "ganhe ate", "reais na sua conta", "cai na sua conta", "dinheiro na conta", "valores esquecidos", "dinheiro parado", "saldo a receber", "receber seus valores", "resgatar valores", "restituicao do imposto", "lote da restituicao", "emprestimo aprovado", "credito aprovado", "credito pre aprovado", "credito pre-aprovado", "margem consignavel", "consignado liberado", "limpe seu nome", "limpar seu nome", "quite suas dividas", "quitar suas dividas"],
       "ignorar": ["\\bpremio\\b.{0,15}\\b(na|da|do|no) (escola|colegio|igreja|trabalho|faculdade)\\b"],
-      "padroes": ["\\b(ganhe|ganhou|ganhar|ganha|receba|resgate|resgatar)\\b.{0,25}\\b(vale|premios?|brindes?|gratis|presente|celular|cestas?|caixa surpresa|iphone)\\b", "\\b(valor(es)?|dinheiro|saldo|beneficio|credito|precatorio|indenizacao)\\b.{0,30}\\b(liberad[oa]s?|a devolver|para devolver|a receber|esquecid[oa]s?|aprovad[oa])\\b", "\\bprecatorios?\\b", "\\brevisao (do|da) (seu |sua )?(beneficio|aposentadoria|vida toda)\\b", "\\bcompartilhe com \\d+", "\\bde graca\\b.{0,40}\\b(clique|acesse|cadastr\\w+|link)\\b", "\\b(14|decimo quarto).{0,3} salario\\b", "\\bconsignado\\b.{0,60}\\b(troco|devolver|valor|receb\\w+|liberad\\w+)\\b", "\\bvisitante numero\\b"],
+      "padroes": ["\\b(ganhe|ganhou|ganhar|ganha|receba|resgate|resgatar)\\b.{0,25}\\b(vale|premios?|brindes?|gratis|presente|celular|cestas?|caixa surpresa|iphone)\\b", "\\b(valor(es)?|dinheiro|saldo|beneficio|credito|precatorio|indenizacao)\\b.{0,30}\\b(liberad[oa]s?|a devolver|para devolver|a receber|esquecid[oa]s?|aprovad[oa])\\b", "\\bprecatorios?\\b", "\\brevisao (do|da) (seu |sua )?(beneficio|aposentadoria|vida toda)\\b", "\\b(revisao|parcela extra|valor extra|dinheiro extra|adicional|antecipacao|liberacao|liberar)\\b.{0,20}\\b(13|decimo terceiro)", "\\bcompartilhe com \\d+", "\\bde graca\\b.{0,40}\\b(clique|acesse|cadastr\\w+|link)\\b", "\\b(14|decimo quarto).{0,3} salario\\b", "\\bconsignado\\b.{0,60}\\b(troco|devolver|valor|receb\\w+|liberad\\w+)\\b", "\\bvisitante numero\\b"],
       "motivo": "A mensagem promete prêmio, benefício ou dinheiro fácil. Isso é isca comum de golpe.",
       "fazer": "Não clique e não pague nenhuma \"taxa\" para receber prêmio. Confira só no site oficial.",
       "porque": "Promete prêmio ou dinheiro fácil.",
@@ -411,12 +411,30 @@
 
   "golpesDaSemana": [
     {
+      "data": "2026-12-17",
+      "titulo": "Revisão do 13º",
+      "como": "Alguém diz que é do INSS e promete um dinheiro extra do 13º. Para liberar, pede uma taxa no Pix ou os seus dados.",
+      "defesa": "Não pague e não passe dados. Confira no aplicativo Meu INSS ou ligue para o 135.",
+      "sinal": "premio",
+      "video": "",
+      "youtube": "https://jerildo-commits.github.io/e-golpe/videos/golpe-revisao-do-13.mp4"
+    },
+    {
+      "data": "2026-12-17",
+      "titulo": "Falsa audiência da Justiça",
+      "como": "Dizem que você ganhou um processo e mandam um link para uma audiência por vídeo. Lá, pedem um Pix ou a senha do banco.",
+      "defesa": "Não faça Pix e não passe a senha. Ligue para o seu advogado no número que você já tinha.",
+      "sinal": "falso_processo",
+      "video": "",
+      "youtube": "https://jerildo-commits.github.io/e-golpe/videos/golpe-falsa-audiencia.mp4"
+    },
+    {
       "data": "2026-11-27",
       "titulo": "Filho com número novo",
       "como": "Chega mensagem: \"Oi mãe, troquei de número, salva esse\". Logo depois a pessoa pede um Pix urgente para pagar uma conta.",
       "defesa": "Ligue para o seu filho no número antigo antes de mandar qualquer dinheiro.",
       "sinal": "troca_numero",
-      "video": "https://www.instagram.com/reel/DfclJSvKkof/",
+      "video": "",
       "youtube": ""
     },
     {

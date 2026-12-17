@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 27;
+const VERSAO_APP = 28;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -336,11 +336,19 @@ async function consultarIA(textoIA) {
   } finally { clearTimeout(timer); conferencia = null; fecharJanela(d); }
 }
 
+// "Pai, me empresta um dinheiro": pode ser mesmo o filho. Pedido curto, sem valor, link, Pix nem pressa, é 🟡 e não 🔴.
+function pedidoSimples(base, r, texto) {
+  const t = String(texto || '').trim();
+  return base.nivel === 'suspeito' && base.sinais.length === 1 && base.sinais[0] === 'dinheiro' &&
+    ['dinheiro', 'parente', null].includes(r.sinal) && t.length <= 60 && !/\d/.test(t) && !acharLinks(t).length &&
+    !/\b(pix|chave|boleto|taxa|conta|deposit\w*|transfer\w*)\b/.test(normalizar(t));
+}
+
 // base = resultado das regras. Junta com a resposta da IA e devolve um resultado só.
 // A IA pode SUBIR o nível ou manter. Nunca desce (🟡 não vira 🟢): errar para o lado do cuidado é mais seguro.
-function juntarIA(base, r) {
+function juntarIA(base, r, texto) {
   const eraNormal = base.nivel === 'normal';
-  const nivel = r.nivel === 'golpe' ? 'golpe' : (eraNormal && r.nivel === 'normal') ? 'normal' : 'suspeito';
+  const nivel = r.nivel === 'golpe' && !pedidoSimples(base, r, texto) ? 'golpe' : (eraNormal && r.nivel === 'normal') ? 'normal' : 'suspeito';
   const sinalIA = REGRAS.sinais.find(s => s.id === r.sinal) || {};
   const nomeIA = sinalIA.nome || (r.sinal === 'link' ? 'Link estranho' : '');
   let curto = base.curto;
@@ -365,7 +373,7 @@ async function concluirVerificacao(tipo, base, texto, textoIA, sinaisContador) {
   const telaAntes = document.body.dataset.tela;
   const r = base.nivel === 'golpe' ? null : await consultarIA(textoIA);
   if (document.body.dataset.tela !== telaAntes) return; // a pessoa saiu da tela enquanto esperava
-  const f = r ? juntarIA(base, r) : base;
+  const f = r ? juntarIA(base, r, texto) : base;
   mostrarResultado(f.nivel, f.motivos, f.fazer, f.dica, f.nomes, f.sinais, f.curto);
   registrarVerificacao(tipo, base.nivel, sinaisContador, texto);
   if (r) {

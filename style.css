@@ -451,6 +451,7 @@ textarea:focus, input:focus { border-color: var(--acao); }
 .contato-form[hidden] { display: none; }
 
 /* ---------- print ---------- */
+.miniatura[hidden] { display: none; } /* sem foto escolhida, nada aparece */
 .miniatura { display: block; max-width: 70%; max-height: 240px; margin: 12px auto; border-radius: 14px; border: 2px solid var(--borda); }
 progress { width: 100%; height: 22px; accent-color: var(--acao); }
 

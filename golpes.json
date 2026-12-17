@@ -1,5 +1,5 @@
 {
-  "versao": "2026-12-16",
+  "versao": "2026-12-17",
   "observacao": "Arquivo de regras do app. Pode ser atualizado sem mexer no app. Termos podem ter acento ou nao: o app normaliza tudo.",
   "observacaoVideos": "Em golpesDaSemana: video = link do Instagram, youtube = link do mesmo video no YouTube (abre para quem nao tem Instagram), sinal = id do sinal que liga o golpe ao resultado. canalYoutube abre no rodape para quem nao tem Instagram.",
   "canalYoutube": "",
@@ -82,6 +82,7 @@
       "id": "falsa_central",
       "nome": "Compra ou problema no cartão",
       "peso": 3,
+      "ignorar": ["\\b(seu|sua) conta (de|da) (luz|agua|gas|energia|internet|telefone|celular)\\b"],
       "termos": ["detectamos uma compra", "identificamos uma compra", "compra nao reconhecida", "compra suspeita", "se nao reconhece", "caso nao reconheca", "nao reconhece esta compra", "nao reconhece a compra", "nao reconhece essa compra", "transacao suspeita", "movimentacao suspeita", "acesso suspeito", "tentativa de acesso", "cartao foi clonado", "cartao clonado", "seu cartao foi bloqueado", "cancelar a compra", "cancelar esta compra", "cancelar essa compra", "conta foi invadida", "conta invadida", "pix agendado", "novo dispositivo", "estorno"],
       "padroes": ["\\b(conta|cofre|carteira) segur[ao]\\b", "\\b(transferencia|pix) (de|para) (teste|seguranca|validacao)\\b", "\\b(seu|sua) (conta|acesso|senha|cadastro|token|cartao|chave)\\b.{0,25}\\b(expira|expirou|vence hoje|venceu|bloquead\\w+|suspens[oa]|desativad\\w+|congelad\\w+|clonad\\w+)\\b", "\\bcancelar a (transacao|operacao|transferencia|compra)\\b", "\\b(estornar|setor de fraudes?|central de fraudes?)\\b", "\\bcaso nao (tenha sido|seja|foi) voce\\b", "\\bse nao foi voce\\b", "\\bproteger (o )?seu dinheiro\\b", "\\b(compra|transacao|transferencia)\\b.{0,15}\\b(sob suspeita|em analise)\\b", "\\b(motoboy|portador|funcionario)\\b.{0,60}\\bcartao\\b"],
       "motivo": "Fala de uma compra ou de um problema no seu cartão ou conta. É o golpe da falsa central: o banco de verdade não manda link nem pede para você ligar num número da mensagem.",
@@ -204,7 +205,7 @@
       "nome": "Multa, pedágio ou conta atrasada",
       "peso": 3,
       "termos": ["free flow", "cnh foi suspensa", "cnh suspensa", "cnh sera", "cnh bloqueada", "cnh cassada", "multa pendente", "multa em aberto", "corte de energia", "corte da energia", "ipva atrasado", "ipva em atraso", "debitos do veiculo"],
-      "padroes": ["\\b(pedagio|conta de luz|conta de agua|fatura de energia)\\b.{0,30}\\b(aberto|atraso|atrasad[oa]|pendente|vencid[oa])\\b", "\\b(conta|fatura|boleto) (de \\w+ )?(esta |em )?(vencid[ao]|atrasad[ao]|atraso)\\b", "\\bcorte\\b.{0,20}\\b(sera|hoje|amanha)\\b", "\\bfornecimento\\b.{0,30}\\b(interrompid|cortad|suspens)", "\\b(divida ativa|protesto em cartorio|evite protesto)\\b", "\\bmulta\\b.{0,20}\\b(aberto|pendente|atraso)\\b", "\\b(fatura|boleto|conta)\\b.{0,50}\\b(atualizad[oa]|com erro|desconsider\\w+)\\b", "\\b(assinatura|netflix|spotify|plano|streaming)\\b.{0,40}\\b(suspens[oa]|falha no pagamento|nao conseguimos cobrar|recusad[oa])\\b", "\\bfalha no pagamento\\b"],
+      "padroes": ["\\b(pedagio|conta de luz|conta de agua|fatura de energia)\\b.{0,30}\\b(aberto|atraso|atrasad[oa]|pendente|vencid[oa])\\b", "\\b(conta|fatura|boleto) (de \\w+ )?(esta |em )?(vencid[ao]|atrasad[ao]|atraso)\\b", "\\bcorte\\b.{0,20}\\b(sera|hoje|amanha)\\b", "\\bfornecimento\\b.{0,30}\\b(interrompid|cortad|suspens)", "\\b(divida ativa|protesto em cartorio|evite protesto)\\b", "\\bmulta\\b.{0,20}\\b(aberto|pendente|atraso)\\b", "\\b(fatura|boleto|conta)\\b.{0,50}\\b(atualizad[oa]|com erro|desconsider\\w+)\\b", "\\b(assinatura|netflix|spotify|plano|streaming)\\b.{0,40}\\b(suspens[oa]|falha no pagamento|nao conseguimos cobrar|recusad[oa])\\b", "\\bfalha no pagamento\\b", "\\bevit[ea]r? (o |a )?(corte|desligamento)\\b"],
       "motivo": "Cobra multa, pedágio ou conta atrasada. Golpistas mandam cobranças falsas com site ou Pix que vão para a conta deles.",
       "fazer": "Não pague pela mensagem. Confira no aplicativo ou site oficial do Detran, do pedágio ou da empresa de luz.",
       "porque": "Cobra multa ou conta atrasada.",

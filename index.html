@@ -105,13 +105,14 @@
       <p id="falar-status" class="rotulo" role="status" hidden></p>
       <p class="erro" id="erro-texto-msg" role="alert" hidden></p>
       <button class="btn grande" id="btn-verificar">🔍 Verificar</button>
+      <p class="nota-ia" hidden>🤖 Conferido com ajuda de inteligência artificial</p>
       <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
 
     <!-- PRINT (lê o texto da foto no próprio aparelho) -->
     <section id="tela-print" class="tela" hidden>
       <h2>Tenho uma foto da tela</h2>
-      <p class="rotulo">É a foto da tela do celular, também chamada de <strong>print</strong>. O app lê a mensagem aqui mesmo e não manda para ninguém.</p>
+      <p class="rotulo">É a foto da tela do celular, também chamada de <strong>print</strong>. A foto não sai do seu celular.</p>
       <label class="btn grande" for="foto-print">🖼️ Escolher a foto na galeria</label>
       <input type="file" id="foto-print" accept="image/*" hidden>
       <label class="btn grande" for="foto-camera">📸 Tirar foto de outro celular</label>
@@ -129,6 +130,7 @@
         <textarea id="texto-print" rows="6" hidden aria-hidden="true" tabindex="-1"></textarea>
         <p class="erro" id="erro-texto-print" role="alert" hidden></p>
         <button class="btn grande" id="btn-verificar-print">🔍 Verificar</button>
+        <p class="nota-ia" hidden>🤖 Conferido com ajuda de inteligência artificial</p>
       </div>
       <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
     </section>
@@ -163,6 +165,7 @@
           <button class="btn grande sim" id="btn-sim">SIM</button>
           <button class="btn grande nao" id="btn-nao">NÃO</button>
         </div>
+        <p class="nota-ia" hidden>🤖 Conferido com ajuda de inteligência artificial</p>
         <button class="btn secundario" id="btn-video-anterior" hidden>⬅ Voltar uma pergunta</button>
       </div>
       <button class="btn secundario" data-ir="tela-inicio">🏠 Voltar ao início</button>
@@ -184,12 +187,6 @@
       </div>
       <div id="res-contatos" hidden></div>
       <button class="btn secundario" id="btn-res-socorro" data-ir="tela-socorro" hidden>🆘 Já mandei dinheiro ou passei dados</button>
-      <!-- Análise com IA: só aparece no 🟡, e só envia se a pessoa tocar (app.js) -->
-      <div id="res-ia" class="ia-box" role="status" hidden>
-        <h3 id="ia-titulo"></h3>
-        <p id="ia-texto"></p>
-        <button class="btn grande" id="btn-ia"></button>
-      </div>
       <div id="res-video-jerildo" hidden></div>
       <details id="res-detalhes" class="detalhes">
         <summary>Ver mais detalhes</summary>
@@ -332,10 +329,13 @@
     <section id="tela-sobre" class="tela" hidden>
       <h2>Sobre o app</h2>
       <p>O <strong class="nome-app">É Golpe?</strong> é grátis e não pede cadastro.</p>
-      <p>A verificação normal acontece só no seu celular. O texto, a foto e o vídeo que você verifica <strong>não são guardados</strong>.</p>
+      <p>Primeiro, o app confere no seu próprio celular. A foto <strong>não sai do celular</strong>, e nós <strong>não guardamos</strong> a mensagem que você verifica.</p>
       <p>O app só <strong>conta</strong> quantas verificações foram feitas: o dia, o tipo (mensagem, foto ou vídeo), o resultado, o tipo de golpe, se usou a inteligência artificial e se ajudou. Conta também quantos celulares abriram o app no dia e no mês. Sem internet, esses números esperam no celular e são enviados depois. Isso não diz quem você é nem o que você recebeu. Os números servem para melhorar o app e estudar golpes.</p>
       <p>Em <strong>💡 Sugestões</strong>, o texto só é enviado e guardado se você tocar em <strong>Enviar</strong>.</p>
-      <p>Quando o resultado é 🟡 <strong>Cuidado</strong> ou 🟢 <strong>Não achei sinais</strong>, você pode tocar em <strong>"Analisar melhor"</strong>. Só aí o texto da mensagem é enviado para uma inteligência artificial (Groq) dar uma segunda opinião. Antes de enviar, o app apaga telefones, CPF, RG, e-mails e números de cartão. O resto da mensagem vai junto, inclusive nomes.</p>
+      <h3>Inteligência artificial</h3>
+      <p>Se você aceitou, e o app ainda não tem certeza de que é golpe, o texto da mensagem vai para uma inteligência artificial conferir. Ela é da empresa Groq, nos Estados Unidos. Antes de enviar, o app apaga telefones, CPF, RG, e-mails e números de cartão. O resto da mensagem vai junto, inclusive nomes. A conta do app na Groq está configurada para <strong>não guardar</strong> os textos.</p>
+      <p id="ia-estado" class="ia-estado" role="status"></p>
+      <button class="btn secundario" id="btn-ia-trocar"></button>
       <p>O app ajuda, mas pode errar. Na dúvida, <strong>não mande dinheiro</strong> e fale com alguém de confiança.</p>
       <div class="versao">
         <p id="versao-info"></p>
@@ -355,6 +355,24 @@
     <button class="btn-link" id="btn-sugestoes">💡 Sugestões</button>
     <button class="btn-link" data-ir="tela-sobre">ℹ️ Sobre o app</button>
   </footer>
+
+  <!-- Aparece uma vez só, na primeira abertura. Mudou o texto? Suba VERSAO_AVISO_IA no app.js. -->
+  <dialog id="janela-ia" class="janela" aria-labelledby="janela-ia-titulo">
+    <div id="janela-ia-texto">
+      <h2 id="janela-ia-titulo" tabindex="-1" autofocus>Posso conferir suas mensagens pela internet?</h2>
+      <p>Uma inteligência artificial, nos <strong>Estados Unidos</strong>, ajuda a descobrir golpes.</p>
+      <p>Telefone, CPF e cartão são apagados antes. O resto do texto vai, inclusive nomes.</p>
+    </div>
+    <button class="btn ouvir" id="btn-ouvir-ia">🔊 Ouvir</button>
+    <button class="btn grande" id="btn-ia-sim">Sim, pode conferir</button>
+    <button class="btn secundario" id="btn-ia-nao">Não, obrigado</button>
+    <p class="janela-nota">Você pode mudar depois em "Sobre o app".</p>
+  </dialog>
+  <dialog id="janela-conferindo" class="janela conferindo" aria-labelledby="conferindo-titulo">
+    <p class="conferindo-icone" aria-hidden="true">🔍</p>
+    <h2 id="conferindo-titulo" role="status" tabindex="-1" autofocus>Conferindo…</h2>
+    <p>Espere um pouquinho.</p>
+  </dialog>
 
   <script src="app.js"></script>
 </body>

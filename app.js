@@ -5,7 +5,7 @@
 // Troque o nome do app aqui (vale para o título e o topo).
 const NOME_APP = 'É Golpe?';
 // Número da versão mostrado no rodapé. Ao subir versão nova, mude aqui E a VERSAO do sw.js (mesmo número).
-const VERSAO_APP = 26;
+const VERSAO_APP = 27;
 // Endereço da lista de golpes. No futuro pode apontar para um arquivo online.
 const URL_REGRAS = 'golpes.json';
 // Divulgação: endereço do app no ar e perfil do autor.
@@ -16,7 +16,7 @@ const MSG_MANDAR_APP = 'Instala o app ' + NOME_APP + ' no seu celular: ele avisa
 // Endereço do intermediário da IA (Cloudflare Worker). Vazio = sem IA: o app usa só as regras.
 // Ex.: 'https://e-golpe-ia.SEU-NOME.workers.dev'
 const URL_IA = 'https://e-golpe.jerildothome.workers.dev/';
-const TEMPO_IA_MS = 20000;
+const TEMPO_IA_MS = 11000; // depois disso, vale o resultado das regras
 
 let REGRAS = null;
 let ultimaVerificacao = 'tela-mensagem';
@@ -87,12 +87,21 @@ function contemPadrao(textoNorm, padrao) {
   catch (e) { console.warn('padrão inválido no golpes.json:', padrao); return false; }
 }
 
+// "ignorar" (opcional no golpes.json): trechos legítimos, como "não compartilhe este código", que não contam para aquele sinal.
+function semAvisos(textoNorm, lista) {
+  return (lista || []).reduce((t, p) => {
+    try { return t.replace(new RegExp(p, 'g'), ' '); }
+    catch (e) { console.warn('ignorar inválido no golpes.json:', p); return t; }
+  }, textoNorm);
+}
+
 function analisarMensagem(texto) {
   const norm = normalizar(texto);
   const achados = []; // { id, peso, motivo, fazer }
 
   for (const s of REGRAS.sinais) {
-    if (s.termos.some(t => contemTermo(norm, t)) || (s.padroes || []).some(p => contemPadrao(norm, p))) {
+    const limpo = semAvisos(norm, s.ignorar);
+    if (s.termos.some(t => contemTermo(limpo, t)) || (s.padroes || []).some(p => contemPadrao(limpo, p))) {
       achados.push({ id: s.id, peso: s.peso, motivo: s.motivo, fazer: s.fazer, porque: s.porque, passos: s.passos });
     }
   }
@@ -222,7 +231,6 @@ function mostrarResultado(nivel, motivos, fazer, dica, nomes, sinais, curto) {
   else { elDica.hidden = true; elDica.textContent = ''; }
 
   montarBotoesContatos(nivel);
-  montarCaixaIA(nivel);
   document.getElementById('btn-res-socorro').hidden = nivel !== 'golpe';
   document.getElementById('res-alerta').hidden = nivel === 'normal';
   document.getElementById('alerta-aviso').hidden = true;
@@ -243,11 +251,50 @@ function escaparHtml(s) {
   return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
-// ---------- análise completa com IA (casos 🟡 e 🟢, só se a pessoa tocar) ----------
+// ---------- conferência com IA (automática, se a pessoa aceitou na primeira abertura) ----------
+// 🔴 pelas regras: resultado na hora, sem IA. 🟡 e 🟢: a IA confere antes de mostrar, e sai um resultado só.
 // O texto sai do celular SEM telefone, CPF, e-mail, cartão e números longos.
-// Se a IA não responder (sem internet, limite do dia, erro), o resultado das regras continua valendo.
-let textoParaIA = '';          // mensagem da última verificação (vazio no vídeo)
-let estadoIA = null;           // null | { nivel, motivo, fazer, sinal } depois que a IA respondeu
+// Sem aceite, sem internet, IA fora do ar ou no limite: vale o resultado das regras, sem mensagem de erro.
+const CHAVE_IA = 'egolpe-ia';   // { resposta: 'sim' | 'nao', dia, texto: versão do aviso aceito }
+const VERSAO_AVISO_IA = 1;      // suba se o aviso mudar (ex.: outra empresa ou outro país): o app pergunta de novo
+let escolhaIA = null;           // reserva para celulares que não deixam guardar
+let conferencia = null;         // { ctrl } enquanto a IA está conferindo
+
+function lerEscolhaIA() {
+  const e = lerGuardado(CHAVE_IA) || escolhaIA;
+  return e && e.texto === VERSAO_AVISO_IA && ['sim', 'nao'].includes(e.resposta) ? e.resposta : '';
+}
+
+function guardarEscolhaIA(resposta) {
+  escolhaIA = { resposta, dia: diaLocal(), texto: VERSAO_AVISO_IA };
+  guardarNoCelular(CHAVE_IA, escolhaIA);
+  mostrarEscolhaIA();
+}
+
+// Linha pequena embaixo do Verificar e botão de ligar/desligar em "Sobre o app".
+function mostrarEscolhaIA() {
+  const sim = lerEscolhaIA() === 'sim';
+  document.querySelectorAll('.nota-ia').forEach(el => { el.hidden = !sim; });
+  document.getElementById('ia-estado').textContent = sim ? '✅ Ligada: a inteligência artificial ajuda a conferir.' : '⚪ Desligada: o app confere só no seu celular.';
+  document.getElementById('btn-ia-trocar').textContent = sim ? 'Desligar a inteligência artificial' : 'Ligar a inteligência artificial';
+}
+
+// Celulares antigos não têm showModal: o CSS mostra a janela do mesmo jeito.
+function abrirJanela(d) { if (d.open) return; if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+function fecharJanela(d) { if (d.close) { if (d.open) d.close(); } else d.removeAttribute('open'); }
+
+// Pergunta uma vez só. Fechou sem responder (botão Voltar): segue sem IA e pergunta na próxima abertura.
+function perguntarIA() {
+  if (!URL_IA || lerEscolhaIA()) return Promise.resolve();
+  const d = document.getElementById('janela-ia');
+  abrirJanela(d);
+  return new Promise(ok => {
+    const responder = r => { pararFala(); if (r) guardarEscolhaIA(r); fecharJanela(d); ok(); };
+    document.getElementById('btn-ia-sim').onclick = () => responder('sim');
+    document.getElementById('btn-ia-nao').onclick = () => responder('nao');
+    d.oncancel = () => responder('');
+  });
+}
 
 function limparDados(texto) {
   return String(texto || '')
@@ -264,83 +311,74 @@ function limparDados(texto) {
     .replace(/\b\d{6,}\b/g, '[número]');
 }
 
-function montarCaixaIA(nivel) {
-  const box = document.getElementById('res-ia');
-  const pode = URL_IA && textoParaIA && (nivel !== 'golpe' || estadoIA);
-  box.hidden = !pode;
-  if (!pode) return;
-  const titulo = document.getElementById('ia-titulo');
-  const texto = document.getElementById('ia-texto');
-  const btn = document.getElementById('btn-ia');
-  if (estadoIA) {
-    box.className = 'ia-box feita';
-    titulo.textContent = estadoIA.nivel === 'golpe' ? (estadoIA.eraNormal ? '🤖 A IA achou sinais de golpe' : '🤖 A IA confirmou: é golpe')
-      : estadoIA.nivel === 'suspeito' ? (estadoIA.eraNormal ? '🤖 A IA desconfiou' : '🤖 A IA também desconfiou')
-      : estadoIA.eraNormal ? '🤖 A IA também não achou sinais'
-      : '🤖 A IA achou que talvez não seja golpe';
-    texto.textContent = estadoIA.motivo + (estadoIA.nivel === 'normal' ? ' Mesmo assim, confirme antes de mandar dinheiro.' : '');
-    btn.hidden = true;
-    return;
-  }
-  box.className = 'ia-box';
-  titulo.textContent = '🤖 Quer uma análise mais completa?';
-  texto.textContent = ultimoResultado && ultimoResultado.curto && ultimoResultado.curto.tipo === 'video'
-    ? 'Uma inteligência artificial olha o link, a legenda e as suas respostas e dá uma segunda opinião. Ela não assiste o vídeo.'
-    : 'Uma inteligência artificial lê a mensagem e dá uma segunda opinião. Telefone, CPF e e-mail são apagados antes de enviar. O resto da mensagem vai, inclusive nomes.';
-  btn.hidden = false; btn.disabled = false;
-  btn.textContent = '🤖 Sim, analisar melhor';
-}
-
-async function analisarComIA() {
-  const btn = document.getElementById('btn-ia');
-  const texto = document.getElementById('ia-texto');
-  if (!navigator.onLine) { texto.textContent = 'Sem internet agora. O resultado acima continua valendo.'; return; }
-  btn.disabled = true;
-  btn.textContent = '⏳ Analisando… espere um pouquinho';
+// Devolve a resposta da IA, ou null (sem aceite, sem internet, erro, demora ou a pessoa voltou).
+async function consultarIA(textoIA) {
+  if (!URL_IA || lerEscolhaIA() !== 'sim' || !navigator.onLine) return null;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TEMPO_IA_MS);
+  const d = document.getElementById('janela-conferindo');
+  conferencia = { ctrl };
+  d.oncancel = () => ctrl.abort(); // botão Voltar: não espera a IA, mostra o resultado das regras
+  abrirJanela(d);
   try {
     const resp = await fetch(URL_IA, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ texto: limparDados(textoParaIA).slice(0, 2000) }),
+      body: JSON.stringify({ texto: limparDados(textoIA).slice(0, 2000) }),
       signal: ctrl.signal,
     });
-    const r = await resp.json().catch(() => ({}));
+    const r = await resp.json();
     if (!resp.ok || !['golpe', 'suspeito', 'normal'].includes(r.nivel) || !r.motivo) throw new Error(r.erro || ('HTTP ' + resp.status));
-    aplicarIA(r);
+    return r;
   } catch (e) {
     console.warn('IA:', e);
-    btn.hidden = true;
-    texto.textContent = 'Não deu para fazer a análise completa agora. O resultado acima continua valendo.';
-  } finally { clearTimeout(timer); }
+    return null;
+  } finally { clearTimeout(timer); conferencia = null; fecharJanela(d); }
 }
 
+// base = resultado das regras. Junta com a resposta da IA e devolve um resultado só.
 // A IA pode SUBIR o nível ou manter. Nunca desce (🟡 não vira 🟢): errar para o lado do cuidado é mais seguro.
-function aplicarIA(r) {
-  const antes = ultimoResultado;
-  const eraNormal = antes.nivel === 'normal';
-  estadoIA = { ...r, eraNormal };
+function juntarIA(base, r) {
+  const eraNormal = base.nivel === 'normal';
   const nivel = r.nivel === 'golpe' ? 'golpe' : (eraNormal && r.nivel === 'normal') ? 'normal' : 'suspeito';
-  const sinalIA = (REGRAS.sinais.find(s => s.id === r.sinal) || {});
+  const sinalIA = REGRAS.sinais.find(s => s.id === r.sinal) || {};
   const nomeIA = sinalIA.nome || (r.sinal === 'link' ? 'Link estranho' : '');
-  const motivos = ['🤖 ' + r.motivo, ...antes.motivos.filter(m => m !== '🤖 ' + r.motivo)];
-  const fazer = [r.fazer, ...antes.fazer].filter(Boolean);
-  const nomes = [...new Set([nomeIA, ...antes.nomes].filter(Boolean))];
-  const sinais = [...new Set([r.sinal, ...(antes.sinais || [])].filter(Boolean))];
-  // A tela curta (porquê e passos) continua com as frases fixas do app; a frase da IA aparece na caixa da IA.
+  let curto = base.curto;
   // Saiu do 🟢: as regras não tinham porquê, então usa o do sinal que a IA apontou.
-  let curto = antes.curto;
   if (eraNormal && nivel !== 'normal') {
-    const base = r.sinal === 'link' ? { porque: REGRAS.links.porqueComum, passos: REGRAS.links.passos } : sinalIA;
-    curto = { ...curto, porques: [base.porque || 'A IA achou sinais de golpe.'], passos: base.passos || [] };
+    const s = r.sinal === 'link' ? { porque: REGRAS.links.porqueComum, passos: REGRAS.links.passos } : sinalIA;
+    curto = { ...curto, porques: [s.porque || 'Tem jeito de golpe.'], passos: s.passos || [] };
   }
-  mostrarResultado(nivel, motivos, fazer, antes.dica, nomes, sinais, curto);
-  if (verificacaoAtual) {
+  return {
+    ...base, nivel, curto,
+    motivos: ['🤖 A inteligência artificial disse: ' + r.motivo, ...base.motivos],
+    fazer: [r.fazer, ...base.fazer].filter(Boolean),
+    nomes: [...new Set([nomeIA, ...base.nomes].filter(Boolean))],
+    sinais: [...new Set([r.sinal, ...base.sinais].filter(Boolean))],
+  };
+}
+
+// Caminho único das três verificações (mensagem, foto e vídeo).
+// base = { nivel, motivos, fazer, dica, nomes, sinais, curto }. sinaisContador = só para o contador anônimo.
+async function concluirVerificacao(tipo, base, texto, textoIA, sinaisContador) {
+  if (conferencia) return; // tocou duas vezes
+  const telaAntes = document.body.dataset.tela;
+  const r = base.nivel === 'golpe' ? null : await consultarIA(textoIA);
+  if (document.body.dataset.tela !== telaAntes) return; // a pessoa saiu da tela enquanto esperava
+  const f = r ? juntarIA(base, r) : base;
+  mostrarResultado(f.nivel, f.motivos, f.fazer, f.dica, f.nomes, f.sinais, f.curto);
+  registrarVerificacao(tipo, base.nivel, sinaisContador, texto);
+  if (r) {
     const sinal = REGRAS.sinais.some(s => s.id === r.sinal) || r.sinal === 'link' ? r.sinal : verificacaoAtual.sinal;
-    verificacaoAtual = { ...verificacaoAtual, nivel, sinal, sinais };
-    contar('ia', antes.nivel);
+    verificacaoAtual = { ...verificacaoAtual, nivel: f.nivel, sinal, sinais: f.sinais };
+    contar('ia', base.nivel);
   }
+}
+
+function verificarTexto(tipo, texto) {
+  const r = analisarMensagem(texto);
+  return concluirVerificacao(tipo, { nivel: r.nivel, motivos: r.motivos, fazer: r.fazer, dica: null, nomes: r.nomes, sinais: r.sinais, curto: r },
+    texto, texto, r.itens.map(i => i.id));
 }
 
 // Vídeo: a IA não assiste o vídeo. Ela recebe o link, a legenda e as respostas SIM/NÃO da pessoa.
@@ -446,7 +484,7 @@ function ligarContador() {
 }
 
 
-// Chamada uma vez por verificação (e não quando a IA só atualiza a tela).
+// Chamada uma vez por verificação, com o nível das regras. Se a IA conferiu, o contador 'ia' leva o nível final.
 function registrarVerificacao(tipo, nivel, sinais, texto) {
   verificacaoAtual = { tipo, nivel, sinais, sinal: sinais[0] || '', texto };
   document.getElementById('ajudou-texto').textContent = 'Isso ajudou você?';
@@ -698,16 +736,16 @@ function voltarPerguntaVideo() {
 }
 
 function responderVideo(sim) {
+  if (conferencia) return;
   videoRespostas.push(sim);
   videoIndice++;
   if (videoIndice < REGRAS.video.perguntas.length) { guardarNoHistorico('tela-video', videoIndice); mostrarPerguntaVideo(); return; }
   const r = analisarVideo(videoRespostas, videoTexto);
   // Para "Perguntar para [nome]": diz de onde é o vídeo, mas NUNCA manda o link do golpe adiante.
   textoSuspeito = 'Vi um vídeo ' + (r.plataforma ? 'no ' + r.plataforma : 'na internet') + '.';
-  // No 🟡 a pessoa pode pedir a análise da IA (link + legenda + respostas). Se a IA falhar, fica o resultado das regras.
-  textoParaIA = descreverVideoParaIA(videoRespostas, videoTexto); estadoIA = null;
-  mostrarResultado(r.nivel, r.motivos, r.fazer, REGRAS.video.dica, r.nomes, [], { tipo: 'video', porques: r.porques, passos: r.passos });
-  registrarVerificacao('video', r.nivel, [], videoTexto);
+  // A IA recebe o link, a legenda e as respostas (não assiste o vídeo).
+  concluirVerificacao('video', { nivel: r.nivel, motivos: r.motivos, fazer: r.fazer, dica: REGRAS.video.dica, nomes: r.nomes, sinais: [], curto: { tipo: 'video', porques: r.porques, passos: r.passos } },
+    videoTexto, descreverVideoParaIA(videoRespostas, videoTexto), []);
 }
 
 // respostas: SIM/NÃO das perguntas. texto (opcional): link e legenda do vídeo.
@@ -1433,10 +1471,7 @@ function ligarBotoes() {
     if (!texto.trim()) { erroCampo('texto-msg', 'A caixa está vazia. Toque em "📋 Colar"' + (document.getElementById('btn-falar').hidden ? '.' : ' ou fale a mensagem.')); return; }
     ultimaVerificacao = 'tela-mensagem';
     textoSuspeito = texto;
-    textoParaIA = texto; estadoIA = null;
-    const r = analisarMensagem(texto);
-    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais, r);
-    registrarVerificacao('mensagem', r.nivel, r.itens.map(i => i.id), texto);
+    verificarTexto('mensagem', texto);
   });
   document.getElementById('btn-sim').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(true); });
   document.getElementById('btn-nao').addEventListener('click', () => { ultimaVerificacao = 'tela-video'; textoSuspeito = 'Vi um vídeo na internet que parece golpe.'; responderVideo(false); });
@@ -1463,17 +1498,21 @@ function ligarBotoes() {
     if (!texto.trim()) { erroCampo('texto-print', 'Não consegui ler essa foto. Escolha outra foto, ou copie e cole a mensagem.'); return; }
     ultimaVerificacao = 'tela-print';
     textoSuspeito = texto;
-    textoParaIA = texto; estadoIA = null;
-    const r = analisarMensagem(texto);
-    mostrarResultado(r.nivel, r.motivos, r.fazer, null, r.nomes, r.sinais, r);
-    registrarVerificacao('foto', r.nivel, r.itens.map(i => i.id), texto);
+    verificarTexto('foto', texto);
   });
   ligarFala();
   document.getElementById('btn-mandar-app').addEventListener('click', mandarApp);
   document.getElementById('btn-mandar-app-inicio').addEventListener('click', mandarApp);
   document.getElementById('btn-alerta').addEventListener('click', () => compartilharAlerta().catch(e => console.error(e)));
   document.getElementById('btn-salvar-contato').addEventListener('click', salvarContato);
-  document.getElementById('btn-ia').addEventListener('click', analisarComIA);  // Perfil do Jerildo no rodapé: app do Instagram se tiver; senão o canal do YouTube (se configurado).
+  document.getElementById('btn-ia-trocar').addEventListener('click', () => {
+    if (lerEscolhaIA() === 'sim') { guardarEscolhaIA('nao'); return; }
+    escolhaIA = null; guardarNoCelular(CHAVE_IA, null); // ligar de novo mostra o aviso completo
+    perguntarIA();
+  });
+  document.getElementById('btn-ouvir-ia').addEventListener('click', () => ouvir(document.getElementById('janela-ia-texto').textContent.replace(/\s+/g, ' ')));
+  mostrarEscolhaIA();
+  // Perfil do Jerildo no rodapé: app do Instagram se tiver; senão o canal do YouTube (se configurado).
   document.getElementById('link-ig').addEventListener('click', ev => {
     const yt = REGRAS && REGRAS.canalYoutube;
     if (!linkOk(yt)) return; // sem canal configurado: abre o link normal do Instagram
@@ -1502,7 +1541,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     montarSemana();
     mostrarVersao();
     // Veio pelo botão Compartilhar de outro app (Instagram, TikTok, WhatsApp...)?
-    abrirCompartilhado(await lerCompartilhado());
+    const compartilhado = await lerCompartilhado();
+    await perguntarIA(); // só na primeira abertura
+    abrirCompartilhado(compartilhado);
   } catch (e) {
     console.error(e);
     document.getElementById('erro-regras').hidden = false;

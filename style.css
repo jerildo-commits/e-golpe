@@ -406,11 +406,20 @@ textarea:focus, input:focus { border-color: var(--acao); }
 .video-jerildo[hidden] { display: none; }
 
 /* Análise com IA (só no 🟡): azul de ação = "um passo a mais que você pode dar" */
-.ia-box { background: var(--acao-fundo); border: 2px solid var(--acao-borda); border-radius: 18px; padding: 4px 16px 6px; margin: 18px 0; }
-.ia-box.feita { background: var(--cartao-2); border-color: var(--borda); }
-.ia-box h3 { margin: 12px 0 6px; }
-.ia-box p { margin: 0 0 14px; }
-.ia-box[hidden], .ia-box .btn[hidden] { display: none; }
+.nota-ia { margin: -4px 0 16px; font-size: 0.9rem; text-align: center; color: var(--texto-suave); }
+.ia-estado { font-weight: 700; }
+
+/* Janelas: aviso da IA (primeira abertura) e "Conferindo…" */
+.janela { position: fixed; inset: 0; z-index: 50; box-sizing: border-box; width: min(92vw, 30rem); height: fit-content; max-height: 94vh; max-height: 94dvh; margin: auto; overflow-y: auto;
+  padding: 18px 20px; border: 2px solid var(--borda-botao); border-radius: 20px; background: var(--cartao); color: var(--texto); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .6); }
+.janela:not([open]) { display: none; }
+.janela::backdrop { background: transparent; }
+.janela h2 { margin: 4px 0 12px; }
+.janela h2:focus { outline: none; }
+.janela p { margin: 0 0 14px; }
+.janela .janela-nota { margin: 4px 0 0; font-size: 0.9rem; text-align: center; color: var(--texto-suave); }
+.conferindo { text-align: center; }
+.conferindo .conferindo-icone { font-size: 3.2rem; line-height: 1.2; margin: 6px 0; }
 .lembrete-voltar { margin: -6px 0 14px; font-size: 0.95rem; font-weight: 600; color: var(--texto-suave); text-align: center; }
 
 .alerta-box, .convite, .contato-form, .cartao {
